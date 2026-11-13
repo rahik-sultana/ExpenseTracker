@@ -2,9 +2,10 @@ package com.example.expensetracker
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.appcompat.app.AppCompatDelegate
 
 /**
- * UserManager manages saving and retrieving user profile data
+ * UserManager manages saving and retrieving user profile data and theme settings
  * using Android's local SharedPreferences.
  */
 object UserManager {
@@ -13,14 +14,41 @@ object UserManager {
     private const val KEY_IS_FIRST_TIME = "is_first_time"
     private const val KEY_USER_NAME = "user_name"
     private const val KEY_PROFILE_IMAGE_URI = "profile_image_uri"
+    private const val KEY_IS_DARK_MODE = "is_dark_mode"
 
     private fun getPrefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
     }
 
     /**
+     * Checks if Dark Mode is enabled. Defaults to true (matches the HTML dark theme!).
+     */
+    fun isDarkMode(context: Context): Boolean {
+        return getPrefs(context).getBoolean(KEY_IS_DARK_MODE, true)
+    }
+
+    /**
+     * Saves dark mode preference and updates AppCompatDelegate.
+     */
+    fun setDarkMode(context: Context, isDark: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_IS_DARK_MODE, isDark).apply()
+        applyTheme(context)
+    }
+
+    /**
+     * Applies the current theme mode to the app runtime.
+     */
+    fun applyTheme(context: Context) {
+        val mode = if (isDarkMode(context)) {
+            AppCompatDelegate.MODE_NIGHT_YES
+        } else {
+            AppCompatDelegate.MODE_NIGHT_NO
+        }
+        AppCompatDelegate.setDefaultNightMode(mode)
+    }
+
+    /**
      * Checks if this is the user's first time opening the app.
-     * Defaults to true until the user finishes the Welcome screen.
      */
     fun isFirstTime(context: Context): Boolean {
         return getPrefs(context).getBoolean(KEY_IS_FIRST_TIME, true)
@@ -34,7 +62,7 @@ object UserManager {
     }
 
     /**
-     * Retrieves the saved user's name. Defaults to "User" if not set.
+     * Retrieves the saved user's name. Defaults to empty string if not set.
      */
     fun getUserName(context: Context): String {
         return getPrefs(context).getString(KEY_USER_NAME, "") ?: ""
@@ -58,13 +86,24 @@ object UserManager {
      * Saves or removes (if null) the profile image URI.
      */
     fun saveProfileImageUri(context: Context, uriString: String?) {
-        getPrefs(context).edit().putString(KEY_PROFILE_IMAGE_URI, uriString).apply()
+        if (uriString == null) {
+            getPrefs(context).edit().remove(KEY_PROFILE_IMAGE_URI).apply()
+        } else {
+            getPrefs(context).edit().putString(KEY_PROFILE_IMAGE_URI, uriString).apply()
+        }
     }
 
     /**
-     * Resets profile data (useful if the user wants to restart onboarding).
+     * Clears all stored user preferences. Useful for testing or account reset.
+     */
+    fun clearUserData(context: Context) {
+        getPrefs(context).edit().clear().apply()
+    }
+
+    /**
+     * Resets user data by clearing all stored user preferences.
      */
     fun resetUserData(context: Context) {
-        getPrefs(context).edit().clear().apply()
+        clearUserData(context)
     }
 }

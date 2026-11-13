@@ -61,10 +61,10 @@
                     android:id="@+id/tvProfileInitials"
                     android:layout_width="100dp"
                     android:layout_height="100dp"
-                    android:background="@drawable/bg_capsule_input"
+                    android:background="@drawable/bg_avatar_circle"
                     android:gravity="center"
                     android:text="RS"
-                    android:textColor="@color/emerald_dark"
+                    android:textColor="@color/white"
                     android:textSize="32sp"
                     android:textStyle="bold" />
 
@@ -75,7 +75,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="bottom|end"
                     android:contentDescription="Change Photo"
-                    app:backgroundTint="@color/emerald_dark"
+                    app:backgroundTint="@color/brand_primary"
                     app:elevation="4dp"
                     app:fabCustomSize="36dp"
                     app:srcCompat="@drawable/ic_camera"
@@ -153,7 +153,7 @@
                     android:layout_marginEnd="10dp"
                     android:contentDescription="Profile Icon"
                     android:src="@drawable/ic_nav_profile"
-                    app:tint="@color/emerald_dark" />
+                    app:tint="@color/brand_primary" />
 
                 <EditText
                     android:id="@+id/etProfileName"
@@ -173,13 +173,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
                 android:layout_marginTop="16dp"
-                android:backgroundTint="@color/emerald_dark"
+                android:background="@drawable/bg_gold_button"
                 android:text="Save Profile Changes"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="14sp"
                 android:textStyle="bold"
-                app:cornerRadius="26dp" />
+                app:backgroundTint="@null"
+                app:cornerRadius="14dp" />
 
         </LinearLayout>
 

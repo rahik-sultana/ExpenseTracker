@@ -1,26 +1,17 @@
 package com.example.expensetracker
 
-import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
-import java.text.SimpleDateFormat
 import java.util.Calendar
-import java.util.Locale
 
 class DashboardFragment : Fragment() {
-
-    private var selectedType: String = "EXPENSE"
-    private val calendar: Calendar = Calendar.getInstance()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,107 +24,92 @@ class DashboardFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // 1. Personalized Greeting
-        val tvGreeting = view.findViewById<TextView>(R.id.tvDashboardGreeting)
-        val tvAvatar = view.findViewById<TextView>(R.id.tvHeaderAvatar)
-        val fullName = UserManager.getUserName(requireContext())
-        val firstName = fullName.split(" ").firstOrNull() ?: fullName
+        val tvGreetingTime = view.findViewById<TextView>(R.id.tvGreetingTime)
+        val tvDashboardName = view.findViewById<TextView>(R.id.tvDashboardName)
+        val tvHeaderAvatar = view.findViewById<TextView>(R.id.tvHeaderAvatar)
 
-        if (firstName.isNotEmpty()) {
-            tvGreeting.text = "Welcome Back, $firstName!"
-            // Set initials in header avatar
+        // 1. Dynamic Greeting based on time
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        tvGreetingTime.text = when (hour) {
+            in 4..11 -> "Good morning,"
+            in 12..16 -> "Good afternoon,"
+            else -> "Good evening,"
+        }
+
+        // 2. Load user's saved name & avatar initials
+        val fullName = UserManager.getUserName(requireContext())
+        val firstName = fullName.split(" ").firstOrNull { it.isNotBlank() } ?: fullName
+
+        if (firstName.isNotBlank()) {
+            tvDashboardName.text = firstName
             val initials = fullName.split(" ")
-                .filter { it.isNotEmpty() }
+                .filter { it.isNotBlank() }
                 .take(2)
                 .map { it.first().uppercase() }
                 .joinToString("")
-            tvAvatar.text = if (initials.isNotEmpty()) initials else "ET"
+            tvHeaderAvatar.text = if (initials.isNotEmpty()) initials else "MS"
         } else {
-            tvGreeting.text = "Welcome Back!"
-            tvAvatar.text = "ET"
+            tvDashboardName.text = "Mahabub"
+            tvHeaderAvatar.text = "MS"
         }
 
-        // 2. Form Views
-        val etAmount = view.findViewById<EditText>(R.id.etAmount)
-        val btnTypeExpense = view.findViewById<TextView>(R.id.btnTypeExpense)
-        val btnTypeIncome = view.findViewById<TextView>(R.id.btnTypeIncome)
-        val spinnerCategory = view.findViewById<Spinner>(R.id.spinnerCategory)
-        val layoutDatePicker = view.findViewById<LinearLayout>(R.id.layoutDatePicker)
-        val tvSelectedDate = view.findViewById<TextView>(R.id.tvSelectedDate)
-        val etDescription = view.findViewById<EditText>(R.id.etDescription)
-        val btnSaveTransaction = view.findViewById<MaterialButton>(R.id.btnSaveTransaction)
+        // 3. Theme Toggle Pill (Matches HTML .theme-toggle)
+        val btnThemeToggle = view.findViewById<LinearLayout>(R.id.btnThemeToggle)
+        val tvThemeIcon = view.findViewById<TextView>(R.id.tvThemeIcon)
+        val tvThemeLabel = view.findViewById<TextView>(R.id.tvThemeLabel)
 
-        // 3. Set today's date initially
-        updateDateLabel(tvSelectedDate)
-
-        // 4. Date Picker Dialog
-        layoutDatePicker.setOnClickListener {
-            val datePickerDialog = DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    calendar.set(Calendar.YEAR, year)
-                    calendar.set(Calendar.MONTH, month)
-                    calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                    updateDateLabel(tvSelectedDate)
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            )
-            datePickerDialog.show()
-        }
-
-        // 5. Segmented Type Selector Toggle
-        btnTypeExpense.setOnClickListener {
-            selectedType = "EXPENSE"
-            btnTypeExpense.setBackgroundResource(R.drawable.bg_segment_expense_selected)
-            btnTypeExpense.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-
-            btnTypeIncome.setBackgroundResource(R.drawable.bg_segment_unselected)
-            btnTypeIncome.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
-        }
-
-        btnTypeIncome.setOnClickListener {
-            selectedType = "INCOME"
-            btnTypeIncome.setBackgroundResource(R.drawable.bg_segment_income_selected)
-            btnTypeIncome.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-
-            btnTypeExpense.setBackgroundResource(R.drawable.bg_segment_unselected)
-            btnTypeExpense.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
-        }
-
-        // 6. Save Transaction Click
-        btnSaveTransaction.setOnClickListener {
-            val amountText = etAmount.text.toString().trim()
-
-            if (amountText.isEmpty()) {
-                etAmount.error = "Please enter an amount"
-                etAmount.requestFocus()
-                return@setOnClickListener
+        fun updateThemePillUI() {
+            val isDark = UserManager.isDarkMode(requireContext())
+            if (isDark) {
+                tvThemeIcon.text = "🌙"
+                tvThemeLabel.text = "Dark Mode"
+            } else {
+                tvThemeIcon.text = "☀️"
+                tvThemeLabel.text = "Light Mode"
             }
+        }
+        updateThemePillUI()
 
-            val amount = amountText.toDoubleOrNull()
-            if (amount == null || amount <= 0) {
-                etAmount.error = "Enter a valid amount"
-                etAmount.requestFocus()
-                return@setOnClickListener
-            }
+        btnThemeToggle.setOnClickListener {
+            val newMode = !UserManager.isDarkMode(requireContext())
+            UserManager.setDarkMode(requireContext(), newMode)
+            updateThemePillUI()
+        }
 
-            val category = spinnerCategory.selectedItem?.toString() ?: "General"
+        // 4. Quick Actions
+        val btnQuickAdd = view.findViewById<LinearLayout>(R.id.btnQuickAdd)
+        val btnQuickHistory = view.findViewById<LinearLayout>(R.id.btnQuickHistory)
+        val btnQuickBudget = view.findViewById<LinearLayout>(R.id.btnQuickBudget)
+        val btnQuickAi = view.findViewById<LinearLayout>(R.id.btnQuickAi)
+        val tvSeeAllRecent = view.findViewById<TextView>(R.id.tvSeeAllRecent)
 
-            Toast.makeText(
-                requireContext(),
-                "Saved $selectedType: ৳ $amountText ($category)",
-                Toast.LENGTH_SHORT
-            ).show()
+        btnQuickAdd.setOnClickListener {
+            val intent = Intent(requireContext(), AddExpenseActivity::class.java)
+            startActivity(intent)
+        }
 
-            etAmount.text.clear()
-            etDescription.text.clear()
+        btnQuickHistory.setOnClickListener {
+            navigateToAnalytics()
+        }
+
+        tvSeeAllRecent.setOnClickListener {
+            navigateToAnalytics()
+        }
+
+        btnQuickBudget.setOnClickListener {
+            Toast.makeText(requireContext(), "Monthly Budget: ৳ 30,000 (57% remaining)", Toast.LENGTH_SHORT).show()
+        }
+
+        btnQuickAi.setOnClickListener {
+            Toast.makeText(requireContext(), "AI Tip: Food spending is 40% higher this month. Meal prepping can save up to ৳2,000!", Toast.LENGTH_LONG).show()
         }
     }
 
-    private fun updateDateLabel(textView: TextView) {
-        val dateFormat = SimpleDateFormat("dd MMM, yyyy", Locale.getDefault())
-        textView.text = dateFormat.format(calendar.time)
+    private fun navigateToAnalytics() {
+        (activity as? MainActivity)?.selectTab(2)
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragmentContainer, NotificationsFragment())
+            .addToBackStack(null)
+            .commit()
     }
 }

@@ -1,34 +1,154 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/mainRootLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_screen">
+    android:background="@color/bg_screen"
+    android:fitsSystemWindows="true">
 
-    <!-- Fragment Container for Home, Alerts, Profile, Settings -->
+    <!-- Fragment Container -->
     <FrameLayout
         android:id="@+id/fragmentContainer"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/bottomNavigationView"
+        app:layout_constraintBottom_toTopOf="@id/navBarWrapper"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Modern Bottom Navigation Bar -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigationView"
+    <!-- Navigation Bar Wrapper with Curved Notch & Elevated Floating Circle -->
+    <FrameLayout
+        android:id="@+id/navBarWrapper"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/surface_card"
-        android:elevation="8dp"
-        app:itemIconTint="@color/nav_item_color"
-        app:itemRippleColor="@color/emerald_light"
-        app:itemTextColor="@color/nav_item_color"
-        app:labelVisibilityMode="labeled"
+        android:layout_height="78dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="12dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:menu="@menu/bottom_nav_menu" />
+        app:layout_constraintStart_toStartOf="parent">
+
+        <!-- 1. Custom Curved Bar Canvas (Height 60dp, aligned to bottom of wrapper) -->
+        <com.example.expensetracker.CurvedBottomNavView
+            android:id="@+id/curvedNavBar"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom"
+            android:elevation="8dp" />
+
+        <!-- 2. The 4 Tab Touch Targets (Home, History, Analytics, Profile) -->
+        <LinearLayout
+            android:id="@+id/tabsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom"
+            android:elevation="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- Tab 1: Home -->
+            <FrameLayout
+                android:id="@+id/tabHome"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivTabHome"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Home"
+                    android:src="@drawable/ic_nav_home"
+                    app:tint="#80FFFFFF" />
+            </FrameLayout>
+
+            <!-- Tab 2: History -->
+            <FrameLayout
+                android:id="@+id/tabHistory"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivTabHistory"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="History"
+                    android:src="@drawable/ic_nav_history"
+                    app:tint="#80FFFFFF" />
+            </FrameLayout>
+
+            <!-- Tab 3: Analytics -->
+            <FrameLayout
+                android:id="@+id/tabAnalytics"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivTabAnalytics"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Analytics"
+                    android:src="@drawable/ic_nav_analytics"
+                    app:tint="#80FFFFFF" />
+            </FrameLayout>
+
+            <!-- Tab 4: Profile -->
+            <FrameLayout
+                android:id="@+id/tabProfile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/ivTabProfile"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="Profile"
+                    android:src="@drawable/ic_nav_profile"
+                    app:tint="#80FFFFFF" />
+            </FrameLayout>
+
+        </LinearLayout>
+
+        <!-- 3. Floating Active Ball (Elevated sphere sitting in the cradle notch) -->
+        <FrameLayout
+            android:id="@+id/floatingActiveCircle"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
+            android:layout_gravity="top"
+            android:background="@drawable/bg_nav_active_indicator"
+            android:elevation="16dp">
+
+            <ImageView
+                android:id="@+id/ivActiveIcon"
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:layout_gravity="center"
+                android:contentDescription="Active Tab"
+                android:src="@drawable/ic_nav_home"
+                app:tint="#111318" />
+        </FrameLayout>
+
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

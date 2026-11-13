@@ -3,7 +3,11 @@
     android:shape="rectangle">
     <gradient
         android:angle="135"
-        android:endColor="@color/emerald_medium"
-        android:startColor="@color/emerald_dark" />
-    <corners android:radius="24dp" />
+        android:startColor="@color/balance_card_start"
+        android:centerColor="@color/balance_card_mid"
+        android:endColor="@color/balance_card_end" />
+    <corners android:radius="22dp" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/balance_card_border" />
 </shape>

@@ -10,6 +10,7 @@ import com.google.android.material.button.MaterialButton
 class WelcomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        UserManager.applyTheme(this)
         super.onCreate(savedInstanceState)
 
         // Check if user has already completed onboarding.
