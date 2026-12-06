@@ -45,6 +45,7 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarInsets()
 
         ivProfileImage = view.findViewById(R.id.ivProfileImage)
         tvProfileInitials = view.findViewById(R.id.tvProfileInitials)
@@ -54,6 +55,18 @@ class ProfileFragment : Fragment() {
         val fabChangePhoto = view.findViewById<FloatingActionButton>(R.id.fabChangePhoto)
         val btnSaveProfileName = view.findViewById<MaterialButton>(R.id.btnSaveProfileName)
         val btnResetProfile = view.findViewById<MaterialButton>(R.id.btnResetProfile)
+        val btnProfileThemeToggle = view.findViewById<TextView>(R.id.btnProfileThemeToggle)
+        val rowMonthlyBudget = view.findViewById<View>(R.id.rowMonthlyBudget)
+
+        val isDark = UserManager.isDarkMode(requireContext())
+        btnProfileThemeToggle.text = if (isDark) "🌙 Dark" else "☀️ Light"
+        btnProfileThemeToggle.setOnClickListener {
+            UserManager.setDarkMode(requireContext(), !isDark)
+        }
+
+        rowMonthlyBudget.setOnClickListener {
+            Toast.makeText(requireContext(), "Monthly budget: ৳ 30,000", Toast.LENGTH_SHORT).show()
+        }
 
         // 1. Populate current user info
         val currentName = UserManager.getUserName(requireContext())

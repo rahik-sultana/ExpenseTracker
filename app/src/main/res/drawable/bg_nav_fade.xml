@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fades scrolling content out behind the bottom navigation (transparent -> screen color) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:centerColor="@color/bg_screen"
+        android:centerY="0.62"
+        android:endColor="@color/bg_screen"
+        android:startColor="@color/bg_screen_clear" />
+</shape>

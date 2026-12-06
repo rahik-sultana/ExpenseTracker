@@ -2,13 +2,20 @@ package com.example.expensetracker
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java.util.Calendar
 
 class DashboardFragment : Fragment() {
@@ -23,93 +30,161 @@ class DashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarInsets()
 
-        val tvGreetingTime = view.findViewById<TextView>(R.id.tvGreetingTime)
-        val tvDashboardName = view.findViewById<TextView>(R.id.tvDashboardName)
-        val tvHeaderAvatar = view.findViewById<TextView>(R.id.tvHeaderAvatar)
+        bindGreeting(view)
+        bindThemeToggle(view)
+        bindBalance(view)
+        buildWeekChart(view)
+        bindQuickActions(view)
+        bindRecent(view)
+    }
 
-        // 1. Dynamic Greeting based on time
+    // ---- Greeting + avatar ----------------------------------------------------------------
+
+    private fun bindGreeting(view: View) {
         val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
-        tvGreetingTime.text = when (hour) {
+        view.findViewById<TextView>(R.id.tvGreetingTime).text = when (hour) {
             in 4..11 -> "Good morning,"
             in 12..16 -> "Good afternoon,"
             else -> "Good evening,"
         }
 
-        // 2. Load user's saved name & avatar initials
         val fullName = UserManager.getUserName(requireContext())
-        val firstName = fullName.split(" ").firstOrNull { it.isNotBlank() } ?: fullName
+        val firstName = fullName.split(" ").firstOrNull { it.isNotBlank() } ?: "Friend"
+        view.findViewById<TextView>(R.id.tvDashboardName).text = firstName
 
-        if (firstName.isNotBlank()) {
-            tvDashboardName.text = firstName
-            val initials = fullName.split(" ")
-                .filter { it.isNotBlank() }
-                .take(2)
-                .map { it.first().uppercase() }
-                .joinToString("")
-            tvHeaderAvatar.text = if (initials.isNotEmpty()) initials else "MS"
-        } else {
-            tvDashboardName.text = "Mahabub"
-            tvHeaderAvatar.text = "MS"
-        }
+        val initials = fullName.split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.first().uppercase() }
+        view.findViewById<TextView>(R.id.tvHeaderAvatar).text = initials.ifEmpty { "ET" }
+    }
 
-        // 3. Theme Toggle Pill (Matches HTML .theme-toggle)
-        val btnThemeToggle = view.findViewById<LinearLayout>(R.id.btnThemeToggle)
-        val tvThemeIcon = view.findViewById<TextView>(R.id.tvThemeIcon)
-        val tvThemeLabel = view.findViewById<TextView>(R.id.tvThemeLabel)
+    // ---- Light / Dark toggle --------------------------------------------------------------
 
-        fun updateThemePillUI() {
-            val isDark = UserManager.isDarkMode(requireContext())
-            if (isDark) {
-                tvThemeIcon.text = "🌙"
-                tvThemeLabel.text = "Dark Mode"
-            } else {
-                tvThemeIcon.text = "☀️"
-                tvThemeLabel.text = "Light Mode"
-            }
-        }
-        updateThemePillUI()
-
-        btnThemeToggle.setOnClickListener {
-            val newMode = !UserManager.isDarkMode(requireContext())
-            UserManager.setDarkMode(requireContext(), newMode)
-            updateThemePillUI()
-        }
-
-        // 4. Quick Actions
-        val btnQuickAdd = view.findViewById<LinearLayout>(R.id.btnQuickAdd)
-        val btnQuickHistory = view.findViewById<LinearLayout>(R.id.btnQuickHistory)
-        val btnQuickBudget = view.findViewById<LinearLayout>(R.id.btnQuickBudget)
-        val btnQuickAi = view.findViewById<LinearLayout>(R.id.btnQuickAi)
-        val tvSeeAllRecent = view.findViewById<TextView>(R.id.tvSeeAllRecent)
-
-        btnQuickAdd.setOnClickListener {
-            val intent = Intent(requireContext(), AddExpenseActivity::class.java)
-            startActivity(intent)
-        }
-
-        btnQuickHistory.setOnClickListener {
-            navigateToAnalytics()
-        }
-
-        tvSeeAllRecent.setOnClickListener {
-            navigateToAnalytics()
-        }
-
-        btnQuickBudget.setOnClickListener {
-            Toast.makeText(requireContext(), "Monthly Budget: ৳ 30,000 (57% remaining)", Toast.LENGTH_SHORT).show()
-        }
-
-        btnQuickAi.setOnClickListener {
-            Toast.makeText(requireContext(), "AI Tip: Food spending is 40% higher this month. Meal prepping can save up to ৳2,000!", Toast.LENGTH_LONG).show()
+    private fun bindThemeToggle(view: View) {
+        val toggle = view.findViewById<TextView>(R.id.btnThemeToggle)
+        val isDark = UserManager.isDarkMode(requireContext())
+        toggle.text = if (isDark) "🌙 Dark" else "☀️ Light"
+        toggle.setOnClickListener {
+            // This recreates the screen with the new theme. MainActivity restores the selected tab.
+            UserManager.setDarkMode(requireContext(), !isDark)
         }
     }
 
-    private fun navigateToAnalytics() {
-        (activity as? MainActivity)?.selectTab(2)
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, NotificationsFragment())
-            .addToBackStack(null)
-            .commit()
+    // ---- Balance card (demo numbers until the database phase) -------------------------------
+
+    private fun bindBalance(view: View) {
+        val months = arrayOf("January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December")
+        val month = months[Calendar.getInstance().get(Calendar.MONTH)]
+        view.findViewById<TextView>(R.id.tvBalanceLabel).text = "$month balance"
+
+        val income = 42_000L
+        val expense = 17_150L
+        view.findViewById<TextView>(R.id.tvTotalBalance).text = limeCurrency(Format.taka(income - expense))
+        view.findViewById<TextView>(R.id.tvTotalIncome).text = Format.taka(income)
+        view.findViewById<TextView>(R.id.tvTotalExpense).text = Format.taka(expense)
+    }
+
+    /** Colors the ৳ sign lime, like the design. */
+    private fun limeCurrency(text: String): CharSequence {
+        val spannable = SpannableString(text)
+        spannable.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lime)),
+            0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return spannable
+    }
+
+    // ---- Weekly spending bars -------------------------------------------------------------
+
+    private fun buildWeekChart(view: View) {
+        val values = longArrayOf(360, 480, 300, 540, 420, 580, 260)   // demo data (Taka)
+        val labels = arrayOf("M", "T", "W", "T", "F", "S", "S")
+        val highest = values.indices.maxByOrNull { values[it] } ?: 0
+        val maxValue = values.max().toFloat()
+
+        view.findViewById<TextView>(R.id.tvWeekTotal).text = Format.taka(values.sum())
+
+        val bars = view.findViewById<LinearLayout>(R.id.weekBars)
+        val days = view.findViewById<LinearLayout>(R.id.weekDays)
+        val density = resources.displayMetrics.density
+        val maxHeight = (72 * density)
+        bars.removeAllViews()
+        days.removeAllViews()
+
+        values.forEachIndexed { index, value ->
+            val isHighest = index == highest
+
+            // One column: a rounded bar, aligned to the bottom
+            val column = LinearLayout(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            }
+            val bar = View(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    (16 * density).toInt(),
+                    (maxHeight * value / maxValue).toInt().coerceAtLeast((6 * density).toInt())
+                )
+                setBackgroundResource(if (isHighest) R.drawable.bg_bar_active else R.drawable.bg_bar_inactive)
+                contentDescription = "${labels[index]}: ${Format.taka(value)}"
+            }
+            column.addView(bar)
+            bars.addView(column)
+
+            days.addView(TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                gravity = Gravity.CENTER
+                text = labels[index]
+                textSize = 11f
+                setTextColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        if (isHighest) R.color.text_primary else R.color.text_secondary
+                    )
+                )
+                if (isHighest) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+        }
+    }
+
+    // ---- Quick actions --------------------------------------------------------------------
+
+    private fun bindQuickActions(view: View) {
+        view.findViewById<View>(R.id.btnQuickAdd).setOnClickListener {
+            startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
+        }
+        view.findViewById<View>(R.id.btnQuickHistory).setOnClickListener { openHistory() }
+        view.findViewById<View>(R.id.tvSeeAllRecent).setOnClickListener { openHistory() }
+
+        view.findViewById<View>(R.id.btnQuickBudget).setOnClickListener {
+            Toast.makeText(requireContext(), "Monthly budget: ৳ 30,000", Toast.LENGTH_SHORT).show()
+        }
+        view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
+            Toast.makeText(
+                requireContext(),
+                "Food spending is 40% higher than last month.",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun openHistory() {
+        // Go through the bottom bar so the notch animates too.
+        (activity as? MainActivity)?.openTab(1)
+    }
+
+    // ---- Recent transactions --------------------------------------------------------------
+
+    private fun bindRecent(view: View) {
+        val adapter = TransactionAdapter(showDay = true)
+        val list = view.findViewById<RecyclerView>(R.id.rvRecent)
+        list.layoutManager = LinearLayoutManager(requireContext())
+        list.adapter = adapter
+        adapter.submitList(
+            SampleData.transactions().take(3).map { TransactionListItem.Row(it) }
+        )
     }
 }

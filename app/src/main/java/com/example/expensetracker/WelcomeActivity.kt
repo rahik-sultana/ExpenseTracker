@@ -2,6 +2,8 @@ package com.example.expensetracker
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import androidx.activity.enableEdgeToEdge
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -10,7 +12,7 @@ import com.google.android.material.button.MaterialButton
 class WelcomeActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        UserManager.applyTheme(this)
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
         // Check if user has already completed onboarding.
@@ -21,6 +23,7 @@ class WelcomeActivity : AppCompatActivity() {
         }
 
         setContentView(R.layout.activity_welcome)
+        findViewById<View>(R.id.welcomeRoot).applySystemBarInsets()
 
         val etWelcomeName = findViewById<EditText>(R.id.etWelcomeName)
         val btnContinue = findViewById<MaterialButton>(R.id.btnWelcomeContinue)

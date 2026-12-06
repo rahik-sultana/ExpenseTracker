@@ -1,100 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/welcomeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_screen"
-    android:fitsSystemWindows="true"
-    android:orientation="vertical"
-    android:paddingHorizontal="24dp"
-    android:paddingTop="16dp"
-    android:paddingBottom="24dp">
+    android:background="@drawable/bg_top_glow">
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         android:fillViewport="true"
+        android:overScrollMode="never"
         android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:minHeight="0dp"
+            android:orientation="vertical"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="24dp">
 
-            <!-- App Logo Badge -->
-            <LinearLayout
-                android:layout_width="84dp"
-                android:layout_height="84dp"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_balance_card"
-                android:elevation="6dp"
-                android:gravity="center">
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="৳"
-                    android:textColor="@color/balance_card_text_primary"
-                    android:textSize="44sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="92dp"
+                android:layout_height="92dp"
+                android:elevation="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_app_logo" />
 
-            <!-- Brand Heading -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
+                android:layout_marginTop="28dp"
                 android:gravity="center"
-                android:letterSpacing="-0.02"
-                android:lineSpacingExtra="2dp"
-                android:text="Track Every\nTaka."
+                android:lineSpacingMultiplier="1.05"
+                android:text="Track every taka,\neffortlessly"
                 android:textColor="@color/text_primary"
-                android:textSize="32sp"
+                android:textSize="30sp"
                 android:textStyle="bold" />
 
-            <!-- Brand Tagline -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:gravity="center"
-                android:lineSpacingExtra="3dp"
-                android:paddingHorizontal="20dp"
-                android:text="Smart BDT expense tracking — every ৳ counted, every pattern revealed."
+                android:text="Simple, private expense tracking that stays on your phone."
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="15sp" />
 
-            <!-- Splash Pagination Dots -->
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <View
-                    android:layout_width="20dp"
-                    android:layout_height="6dp"
-                    android:background="@drawable/bg_bar_active" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_avatar_circle"
-                    android:backgroundTint="@color/border_strong" />
-
-                <View
-                    android:layout_width="6dp"
-                    android:layout_height="6dp"
-                    android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_avatar_circle"
-                    android:backgroundTint="@color/border_strong" />
-            </LinearLayout>
-
-            <!-- Name Input Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -102,88 +61,52 @@
                 android:background="@drawable/bg_card_container"
                 android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="18dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="8dp"
                     android:text="What is your name?"
                     android:textColor="@color/text_primary"
-                    android:textSize="13sp"
+                    android:textSize="14sp"
                     android:textStyle="bold" />
 
-                <!-- Input Container -->
-                <LinearLayout
+                <EditText
+                    android:id="@+id/etWelcomeName"
                     android:layout_width="match_parent"
                     android:layout_height="52dp"
+                    android:layout_marginTop="10dp"
+                    android:autofillHints="name"
                     android:background="@drawable/bg_capsule_input"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="14dp">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginEnd="10dp"
-                        android:contentDescription="User Icon"
-                        android:src="@drawable/ic_nav_profile"
-                        app:tint="@color/brand_primary" />
-
-                    <EditText
-                        android:id="@+id/etWelcomeName"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:background="@null"
-                        android:hint="Enter your name (e.g. Mahabub)"
-                        android:importantForAutofill="no"
-                        android:inputType="textPersonName|textCapWords"
-                        android:maxLines="1"
-                        android:textColor="@color/text_primary"
-                        android:textColorHint="@color/text_muted"
-                        android:textSize="14sp" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="We'll use this to personalize your dashboard."
-                    android:textColor="@color/text_muted"
-                    android:textSize="11sp" />
+                    android:hint="Enter your name"
+                    android:imeOptions="actionDone"
+                    android:inputType="textPersonName|textCapWords"
+                    android:maxLines="1"
+                    android:paddingHorizontal="16dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_muted"
+                    android:textSize="15sp" />
             </LinearLayout>
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWelcomeContinue"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_primary_button"
+                android:elevation="4dp"
+                android:text="Get Started"
+                android:textAllCaps="false"
+                android:textColor="@color/on_lime"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:backgroundTint="@null"
+                app:cornerRadius="16dp" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
         </LinearLayout>
     </ScrollView>
-
-    <!-- Bottom Actions -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingTop="12dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnWelcomeContinue"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:background="@drawable/bg_gold_button"
-            android:text="Get Started"
-            android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:backgroundTint="@null"
-            app:cornerRadius="14dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="12dp"
-            android:text="Safe &amp; offline · No sign-in required"
-            android:textColor="@color/text_muted"
-            android:textSize="11sp" />
-    </LinearLayout>
-
-</LinearLayout>
+</FrameLayout>

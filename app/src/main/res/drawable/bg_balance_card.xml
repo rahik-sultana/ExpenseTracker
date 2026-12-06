@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Hero balance card: obsidian gradient (graphite + lime border in Dark) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <gradient
-        android:angle="135"
-        android:startColor="@color/balance_card_start"
-        android:centerColor="@color/balance_card_mid"
-        android:endColor="@color/balance_card_end" />
-    <corners android:radius="22dp" />
+        android:angle="315"
+        android:startColor="@color/hero_start"
+        android:endColor="@color/hero_end" />
+    <corners android:radius="24dp" />
     <stroke
-        android:width="1.5dp"
-        android:color="@color/balance_card_border" />
+        android:width="1dp"
+        android:color="@color/hero_border" />
 </shape>

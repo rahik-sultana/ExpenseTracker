@@ -1,22 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/addExpenseRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_screen"
     android:fillViewport="true"
-    android:fitsSystemWindows="true"
+    android:overScrollMode="never"
     android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="36dp">
+        android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="28dp">
 
-        <!-- Sheet Header: Title & Close Button -->
+        <!-- Header: Title & Close Button -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -29,25 +30,27 @@
                 android:layout_weight="1"
                 android:text="New Transaction"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
+                android:textSize="20sp"
                 android:textStyle="bold" />
 
             <ImageView
                 android:id="@+id/btnClose"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:background="@drawable/bg_capsule_input"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_icon_soft"
+                android:clickable="true"
                 android:contentDescription="Close"
-                android:padding="8dp"
+                android:focusable="true"
+                android:padding="10dp"
                 android:src="@drawable/ic_close"
-                app:tint="@color/text_secondary" />
+                app:tint="@color/text_primary" />
         </LinearLayout>
 
-        <!-- Transaction Type Toggle (Expense, Income, Transfer) -->
+        <!-- Segmented Type Toggle (Expense, Income, Transfer) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="18dp"
+            android:layout_height="46dp"
+            android:layout_marginTop="16dp"
             android:background="@drawable/bg_segmented_container"
             android:orientation="horizontal">
 
@@ -57,10 +60,11 @@
                 android:layout_height="match_parent"
                 android:layout_weight="1"
                 android:background="@drawable/bg_segment_expense_selected"
+                android:elevation="2dp"
                 android:gravity="center"
                 android:text="Expense"
-                android:textColor="@color/brand_expense"
-                android:textSize="12sp"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -72,7 +76,7 @@
                 android:gravity="center"
                 android:text="Income"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -84,108 +88,90 @@
                 android:gravity="center"
                 android:text="Transfer"
                 android:textColor="@color/text_secondary"
-                android:textSize="12sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Big Amount Input Wrap -->
+        <!-- Big Amount Input with Lime ৳ Badge -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+            android:layout_marginVertical="24dp"
+            android:gravity="center"
+            android:orientation="horizontal">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Enter amount in BDT"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp" />
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/bg_lime_badge"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="3dp"
+                android:text="৳"
+                android:textColor="@color/on_lime"
+                android:textSize="26sp"
+                android:textStyle="bold" />
 
-            <LinearLayout
+            <EditText
+                android:id="@+id/etBigAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
-                    android:text="৳"
-                    android:textColor="@color/brand_primary"
-                    android:textSize="32sp"
-                    android:textStyle="bold" />
-
-                <EditText
-                    android:id="@+id/etBigAmount"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:background="@null"
-                    android:hint="0"
-                    android:importantForAutofill="no"
-                    android:inputType="numberDecimal"
-                    android:maxWidth="260dp"
-                    android:minWidth="80dp"
-                    android:singleLine="true"
-                    android:textAlignment="center"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_muted"
-                    android:textSize="44sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="80dp"
-                android:layout_height="3dp"
-                android:layout_marginTop="4dp"
-                android:background="@drawable/bg_gradient_line" />
+                android:background="@null"
+                android:hint="0"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxWidth="240dp"
+                android:minWidth="90dp"
+                android:singleLine="true"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_muted"
+                android:textSize="42sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
-        <!-- Category Grid Section -->
+        <!-- Category 4x2 Grid -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="12dp"
+            android:layout_marginBottom="10dp"
             android:text="Category"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
-        <!-- 4 x 2 Grid: Row 1 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center"
             android:orientation="horizontal">
 
             <!-- Food -->
             <LinearLayout
                 android:id="@+id/catFood"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_selected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconFood"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_selected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_food"
-                    app:tint="@color/brand_primary" />
+                    app:tint="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/tvCatFood"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Food"
-                    android:textColor="@color/brand_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="11sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -194,17 +180,20 @@
             <LinearLayout
                 android:id="@+id/catTransport"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconTransport"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_transport"
                     app:tint="@color/text_secondary" />
 
@@ -212,27 +201,31 @@
                     android:id="@+id/tvCatTransport"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Transport"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Shopping -->
             <LinearLayout
                 android:id="@+id/catShopping"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconShopping"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_shopping"
                     app:tint="@color/text_secondary" />
 
@@ -240,27 +233,31 @@
                     android:id="@+id/tvCatShopping"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Shopping"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Bills -->
             <LinearLayout
                 android:id="@+id/catBills"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconBills"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_bills"
                     app:tint="@color/text_secondary" />
 
@@ -268,36 +265,38 @@
                     android:id="@+id/tvCatBills"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Bills"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- 4 x 2 Grid: Row 2 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <!-- Leisure -->
             <LinearLayout
                 android:id="@+id/catLeisure"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginEnd="6dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconLeisure"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_leisure"
                     app:tint="@color/text_secondary" />
 
@@ -305,27 +304,31 @@
                     android:id="@+id/tvCatLeisure"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Leisure"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Education -->
             <LinearLayout
                 android:id="@+id/catEducation"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconEducation"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_education"
                     app:tint="@color/text_secondary" />
 
@@ -333,27 +336,31 @@
                     android:id="@+id/tvCatEducation"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Education"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Health -->
             <LinearLayout
                 android:id="@+id/catHealth"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconHealth"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_health"
                     app:tint="@color/text_secondary" />
 
@@ -361,27 +368,31 @@
                     android:id="@+id/tvCatHealth"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Health"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
             <!-- Other -->
             <LinearLayout
                 android:id="@+id/catOther"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
+                android:layout_height="74dp"
+                android:layout_marginStart="6dp"
                 android:layout_weight="1"
+                android:background="@drawable/bg_tag_unselected"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <ImageView
                     android:id="@+id/iconOther"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tag_unselected"
-                    android:padding="12dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_cat_other"
                     app:tint="@color/text_secondary" />
 
@@ -389,95 +400,82 @@
                     android:id="@+id/tvCatOther"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
+                    android:layout_marginTop="5dp"
                     android:text="Other"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Form Fields: Note & Date -->
-        <LinearLayout
+        <!-- Note Field -->
+        <EditText
+            android:id="@+id/etNote"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:orientation="vertical">
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_capsule_input"
+            android:hint="Add a note (optional)"
+            android:importantForAutofill="no"
+            android:inputType="textCapSentences"
+            android:paddingHorizontal="16dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_muted"
+            android:textSize="14sp" />
 
-            <!-- Note Field -->
+        <!-- Date Field -->
+        <LinearLayout
+            android:id="@+id/layoutDateSelect"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_capsule_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginEnd="10dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_calendar"
+                app:tint="@color/text_secondary" />
+
             <TextView
-                android:layout_width="wrap_content"
+                android:id="@+id/tvSelectedDate"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                android:text="Note (optional)"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <EditText
-                android:id="@+id/etNote"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_capsule_input"
-                android:hint="e.g. Lunch at Bashundhara"
-                android:importantForAutofill="no"
-                android:inputType="text"
-                android:paddingHorizontal="14dp"
+                android:layout_weight="1"
                 android:textColor="@color/text_primary"
-                android:textColorHint="@color/text_muted"
-                android:textSize="13sp" />
+                android:textSize="14sp" />
 
-            <!-- Date Field -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:layout_marginBottom="6dp"
-                android:text="Date"
-                android:textColor="@color/text_muted"
-                android:textSize="11sp"
+                android:text="Change"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
                 android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/layoutDateSelect"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/bg_capsule_input"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="14dp">
-
-                <TextView
-                    android:id="@+id/tvSelectedDate"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Friday, 13 Nov 2026"
-                    android:textColor="@color/text_primary"
-                    android:textSize="13sp" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:contentDescription="Calendar"
-                    android:src="@drawable/ic_calendar"
-                    app:tint="@color/text_secondary" />
-            </LinearLayout>
         </LinearLayout>
 
         <!-- Save Button -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveTransaction"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:layout_marginTop="24dp"
-            android:background="@drawable/bg_gold_button"
+            android:layout_height="56dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_primary_button"
+            android:elevation="4dp"
             android:text="Save Transaction"
             android:textAllCaps="false"
-            android:textColor="@color/white"
-            android:textSize="15sp"
+            android:textColor="@color/on_lime"
+            android:textSize="16sp"
             android:textStyle="bold"
             app:backgroundTint="@null"
-            app:cornerRadius="14dp" />
+            app:cornerRadius="16dp" />
 
     </LinearLayout>
 </ScrollView>

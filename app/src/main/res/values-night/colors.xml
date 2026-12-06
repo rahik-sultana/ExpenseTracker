@@ -1,58 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Base Palette -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
+    <!-- DARK overrides. Brand colors (lime, obsidian...) live only in values/colors.xml.
+         Legacy aliases are inherited from values/colors.xml and resolve to these values. -->
+    <color name="bg_screen">#0A0B0E</color>
+    <color name="bg_card">#14161B</color>
+    <color name="bg_chip">#1E2128</color>
+    <color name="border_subtle">#14FFFFFF</color>
 
-    <!-- Brand & Accent Colors (Same in Light and Dark) -->
-    <color name="brand_primary">#E8A020</color>
-    <color name="brand_primary_variant">#F5C155</color>
-    <color name="brand_primary_dark">#C87B08</color>
-    <color name="brand_income">#3DC98D</color>
-    <color name="brand_expense">#E05C5C</color>
-    <color name="brand_blue">#60A5FA</color>
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
 
-    <!-- Backward Compatibility Aliases -->
-    <color name="emerald_dark">#E8A020</color>
-    <color name="emerald_medium">#C87B08</color>
-    <color name="emerald_light">#2A2010</color>
-    <color name="emerald_accent">#3DC98D</color>
-    <color name="expense_red">#E05C5C</color>
-    <color name="expense_red_light">#2E1818</color>
-    <color name="surface_card">#17191F</color>
-    <color name="surface_input">#1E2028</color>
+    <color name="on_lime">#0A0B0E</color>
+    <color name="accent_text">#A3E635</color>
+    <color name="lime_soft">#2EA3E635</color>
+    <color name="top_glow">#2EA3E635</color>
+    <color name="bg_screen_clear">#000A0B0E</color>
 
-    <!-- DARK THEME SEMANTIC COLORS -->
-    <color name="bg_screen">#111318</color>
-    <color name="bg_card">#17191F</color>
-    <color name="bg_surface">#1E2028</color>
-    <color name="bg_surface_alt">#252833</color>
-    <color name="bg_surface_elevated">#17191F</color>
+    <color name="income">#4ADE80</color>
+    <color name="expense">#FB7185</color>
+    <color name="ink">#F8FAFC</color>
 
-    <color name="border_subtle">#262933</color>
-    <color name="border_strong">#363A48</color>
+    <color name="hero_start">#191E18</color>
+    <color name="hero_end">#111411</color>
+    <color name="hero_border">#4DA3E635</color>
 
-    <color name="text_primary">#EDEEF2</color>
-    <color name="text_secondary">#8E929E</color>
-    <color name="text_muted">#585D6C</color>
-    <color name="text_on_dark">#FFFFFF</color>
+    <color name="tile_bg">#14161B</color>
 
-    <color name="chip_primary_bg">#2A2010</color>
-    <color name="chip_income_bg">#102B20</color>
-    <color name="chip_expense_bg">#2E1818</color>
+    <color name="ai_bg">#1FFBBF24</color>
+    <color name="ai_border">#47D97706</color>
+    <color name="ai_accent">#FBBF24</color>
 
-    <!-- Balance Card Gradient (Dark) -->
-    <color name="balance_card_start">#2C2000</color>
-    <color name="balance_card_mid">#1A1300</color>
-    <color name="balance_card_end">#0E1710</color>
-    <color name="balance_card_border">#E8A020</color>
-    <color name="balance_card_text_primary">#FFFFFF</color>
-    <color name="balance_card_text_secondary">#F5C155</color>
-    <color name="balance_card_chip_bg">#1FFFFFFF</color>
-    <color name="balance_card_chip_border">#2EFFFFFF</color>
-
-    <!-- Navigation -->
-    <color name="nav_bar_bg">#17191F</color>
-    <color name="nav_active">#E8A020</color>
-    <color name="nav_inactive">#585D6C</color>
+    <color name="chip_income_bg">#1F4ADE80</color>
+    <color name="chip_expense_bg">#1FFB7185</color>
+    <color name="expense_red_light">#1FFB7185</color>
 </resources>

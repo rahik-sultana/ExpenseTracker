@@ -102,14 +102,14 @@ The project has already been created in Android Studio.
 
 Development is progressing with modern UI/UX overhaul:
 - **AGP Version:** Configured to `9.4.1` in `gradle/libs.versions.toml`.
-- **UI Redesign Architecture:** Implemented based on `ExpenseTracker_Redesigned.html` design specifications:
-  - **Language:** English UI throughout with official BDT currency symbol `৳`.
-  - **Color Palette & Themes:** Full dual-mode support (Dark `#111318` and Warm Light `#F5F4F0`) with Saffron Gold (`#E8A020`), Forest/Teal Income (`#3DC98D`), and Warm Red Expense (`#E05C5C`).
-  - **Live Theme Toggle:** Head-mounted interactive toggle pill (`🌙 Dark Mode` / `☀️ Light Mode`) with SharedPreferences persistence via `UserManager`.
-  - **Animated Bottom Navigation:** Floating pill navigation bar with smooth sliding circular active indicator, spring bounce animations, and elevated tactile center `+` FAB.
-  - **App Logo & Branding:** Official brand mark (`ic_app_logo.xml`) with rounded gold/green geometry and ৳ coin.
-  - **Layout & Alignment:** Safe area insets (`fitsSystemWindows="true"`) preventing status bar and camera notch overlap.
-- **Implemented Screens:** Welcome / Splash Screen (`WelcomeActivity`), Dashboard (`DashboardFragment`), Analytics Screen (`NotificationsFragment`), Add Expense Screen (`AddExpenseActivity`), Profile Screen (`ProfileFragment`), Settings Screen (`SettingsFragment`).
+- **UI Redesign Architecture:** Implemented based on `ExpenseTracker_Redesign (1).html` design specifications:
+  - **Language:** 100% English UI with official BDT currency symbol `৳`.
+  - **Color Palette & Themes:** Obsidian Matte Black & Fresh Lime (`#A3E635`) with full dual-mode support (Light `#F5F6F2` and Dark `#0A0B0E`), semantic Income (`#16A34A` / `#4ADE80`), Expense (`#E11D48` / `#FB7185`), and AI Insight amber (`#FEF3C7` / `#FBBF24`).
+  - **Live Theme Toggle:** Interactive toggle pills on Dashboard and Profile (`☀️ Light` / `🌙 Dark`) applied globally via `ExpenseApp` and `UserManager`.
+  - **Edge-to-Edge & Insets:** `enableEdgeToEdge()` with `applySystemBarInsets()` (`InsetsExt.kt`) so top glow and backgrounds bleed behind status/gesture bars cleanly without overlap.
+  - **Animated Bottom Navigation:** Custom `CurvedBottomNavView` with 4 tabs (`Home`, `History`, `Analytics`, `Profile`), sliding curved cradle notch, and raised lime active puck over a bottom gradient fade (`bg_nav_fade.xml`).
+  - **App Logo & Branding:** Official Obsidian + Lime trend mark (`ic_app_logo.xml`).
+- **Implemented Screens:** Welcome / Onboarding (`WelcomeActivity`), Dashboard (`DashboardFragment`), Add Transaction (`AddExpenseActivity`), History (`HistoryFragment`), Analytics (`NotificationsFragment` with `DonutChartView`), Profile & Settings (`ProfileFragment`). Currently backed by `SampleData` until the database phase.
 
 ## 11. Golden Rule
 My confirmed requirements are the source of truth.
