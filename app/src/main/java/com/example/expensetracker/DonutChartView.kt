@@ -20,7 +20,7 @@ class DonutChartView @JvmOverloads constructor(
 
     data class Slice(val value: Float, val color: Int)
 
-    private val strokePx = 16f * resources.displayMetrics.density
+    private val strokePx = 20f * resources.displayMetrics.density
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = strokePx

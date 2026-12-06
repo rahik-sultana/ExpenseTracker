@@ -9,11 +9,11 @@
 
     <ImageView
         android:id="@+id/ivIcon"
-        android:layout_width="42dp"
-        android:layout_height="42dp"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
         android:background="@drawable/bg_icon_soft"
         android:importantForAccessibility="no"
-        android:padding="10dp"
+        android:padding="11dp"
         app:tint="@color/text_primary" />
 
     <LinearLayout
@@ -25,28 +25,24 @@
 
         <TextView
             android:id="@+id/tvTitle"
+            style="@style/TextRowTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/text_primary"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/tvSubtitle"
+            style="@style/TextCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_marginTop="2dp" />
     </LinearLayout>
 
     <TextView
         android:id="@+id/tvAmount"
+        style="@style/TextRowAmount"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:textSize="14sp"
-        android:textStyle="bold" />
+        android:layout_marginStart="8dp" />
 </LinearLayout>

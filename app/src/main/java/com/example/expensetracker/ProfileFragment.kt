@@ -19,7 +19,6 @@ class ProfileFragment : Fragment() {
 
     private lateinit var ivProfileImage: ImageView
     private lateinit var tvProfileInitials: TextView
-    private lateinit var tvProfileDisplayName: TextView
     private lateinit var etProfileName: EditText
     private lateinit var btnRemovePhoto: TextView
 
@@ -49,7 +48,6 @@ class ProfileFragment : Fragment() {
 
         ivProfileImage = view.findViewById(R.id.ivProfileImage)
         tvProfileInitials = view.findViewById(R.id.tvProfileInitials)
-        tvProfileDisplayName = view.findViewById(R.id.tvProfileDisplayName)
         etProfileName = view.findViewById(R.id.etProfileName)
         btnRemovePhoto = view.findViewById(R.id.btnRemovePhoto)
         val fabChangePhoto = view.findViewById<FloatingActionButton>(R.id.fabChangePhoto)
@@ -70,7 +68,6 @@ class ProfileFragment : Fragment() {
 
         // 1. Populate current user info
         val currentName = UserManager.getUserName(requireContext())
-        tvProfileDisplayName.text = if (currentName.isNotEmpty()) currentName else "User"
         etProfileName.setText(currentName)
 
         val savedImageUri = UserManager.getProfileImageUri(requireContext())
@@ -99,7 +96,6 @@ class ProfileFragment : Fragment() {
             }
 
             UserManager.saveUserName(requireContext(), updatedName)
-            tvProfileDisplayName.text = updatedName
             updateInitials(updatedName)
             Toast.makeText(requireContext(), "Profile name saved successfully!", Toast.LENGTH_SHORT).show()
         }

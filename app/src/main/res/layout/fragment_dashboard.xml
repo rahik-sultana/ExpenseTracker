@@ -13,8 +13,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="116dp">
+        android:paddingTop="10dp"
+        android:paddingBottom="108dp">
 
         <!-- Top bar: brand pill + theme toggle -->
         <LinearLayout
@@ -25,27 +25,27 @@
 
             <LinearLayout
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_tab_inactive"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="6dp"
-                android:paddingEnd="14dp">
+                android:paddingEnd="12dp">
 
                 <ImageView
-                    android:layout_width="28dp"
-                    android:layout_height="28dp"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_app_logo" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="7dp"
+                    android:fontFamily="sans-serif-black"
                     android:text="@string/app_name"
                     android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
             </LinearLayout>
 
             <View
@@ -56,62 +56,61 @@
             <TextView
                 android:id="@+id/btnThemeToggle"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_tab_inactive"
                 android:clickable="true"
                 android:contentDescription="@string/toggle_theme"
                 android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:minWidth="48dp"
-                android:paddingHorizontal="14dp"
+                android:paddingHorizontal="12dp"
                 android:text="☀️ Light"
                 android:textColor="@color/text_primary"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <!-- Greeting -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
                 android:id="@+id/tvHeaderAvatar"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:background="@drawable/bg_avatar_circle"
+                android:fontFamily="sans-serif-black"
                 android:gravity="center"
                 android:textColor="@color/lime"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+                android:textSize="14sp" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="12dp"
+                android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvGreetingTime"
+                    style="@style/TextCaption"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
+                    android:layout_height="wrap_content" />
 
                 <TextView
                     android:id="@+id/tvDashboardName"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="1dp"
                     android:ellipsize="end"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="-0.015"
                     android:maxLines="1"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
-                    android:textStyle="bold" />
+                    android:textSize="16sp" />
             </LinearLayout>
         </LinearLayout>
 
@@ -119,91 +118,90 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_balance_card"
             android:elevation="4dp"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/tvBalanceLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:alpha="0.7"
-                android:letterSpacing="0.06"
-                android:textAllCaps="true"
+                android:alpha="0.72"
+                android:fontFamily="sans-serif-medium"
                 android:textColor="@color/white"
                 android:textSize="12sp" />
 
             <TextView
                 android:id="@+id/tvTotalBalance"
+                style="@style/TextHeroAmount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:textColor="@color/white"
-                android:textSize="34sp"
-                android:textStyle="bold" />
+                android:layout_marginTop="2dp" />
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="6dp"
+                    android:layout_marginEnd="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_balance_chip"
                     android:orientation="vertical"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="10dp">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
                         android:text="▲ Income"
                         android:textColor="@color/hero_income"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/tvTotalIncome"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
+                        android:fontFamily="sans-serif-black"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
                 </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
+                    android:layout_marginStart="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_balance_chip"
                     android:orientation="vertical"
-                    android:paddingHorizontal="14dp"
-                    android:paddingVertical="10dp">
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="8dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
                         android:text="▼ Expenses"
                         android:textColor="@color/hero_expense"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
+                        android:textSize="11sp" />
 
                     <TextView
                         android:id="@+id/tvTotalExpense"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="2dp"
+                        android:fontFamily="sans-serif-black"
+                        android:fontFeatureSettings="tnum"
                         android:textColor="@color/white"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
+                        android:textSize="15sp" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
@@ -212,38 +210,38 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/bg_card_container"
             android:orientation="vertical"
-            android:padding="16dp">
+            android:padding="14dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
+                    style="@style/TextSectionTitle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="This week"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
+                    android:textSize="13sp" />
 
                 <TextView
                     android:id="@+id/tvWeekTotal"
+                    style="@style/TextCaption"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="12sp" />
+                    android:fontFeatureSettings="tnum" />
             </LinearLayout>
 
-            <!-- Bars are added from code (DashboardFragment.buildWeekChart) -->
+            <!-- Wide tall bars added from code (DashboardFragment.buildWeekChart) -->
             <LinearLayout
                 android:id="@+id/weekBars"
                 android:layout_width="match_parent"
-                android:layout_height="72dp"
+                android:layout_height="96dp"
                 android:layout_marginTop="12dp"
                 android:baselineAligned="false"
                 android:gravity="bottom"
@@ -253,27 +251,28 @@
                 android:id="@+id/weekDays"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="5dp"
                 android:orientation="horizontal" />
         </LinearLayout>
 
-        <!-- Quick actions -->
+        <!-- Quick actions (all 4 dark obsidian tiles with lime icons, matching HTML) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/btnQuickAdd"
                 style="@style/QuickAction">
 
-                <ImageView
+                <TextView
                     style="@style/QuickActionIcon"
-                    android:background="@drawable/bg_primary_button"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_quick_add"
-                    app:tint="@color/on_lime" />
+                    android:fontFamily="sans-serif-black"
+                    android:padding="0dp"
+                    android:text="৳"
+                    android:textColor="@color/lime"
+                    android:textSize="20sp" />
 
                 <TextView
                     style="@style/QuickActionLabel"
@@ -286,7 +285,6 @@
 
                 <ImageView
                     style="@style/QuickActionIcon"
-                    android:background="@drawable/bg_quick_tile"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_nav_history"
                     app:tint="@color/lime" />
@@ -302,7 +300,6 @@
 
                 <ImageView
                     style="@style/QuickActionIcon"
-                    android:background="@drawable/bg_quick_tile"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_quick_budget"
                     app:tint="@color/lime" />
@@ -318,7 +315,6 @@
 
                 <ImageView
                     style="@style/QuickActionIcon"
-                    android:background="@drawable/bg_quick_tile"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_quick_ai"
                     app:tint="@color/lime" />
@@ -333,31 +329,30 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="12dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
             <TextView
+                style="@style/TextSectionTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Recent"
-                android:textColor="@color/text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:text="Recent" />
 
             <TextView
                 android:id="@+id/tvSeeAllRecent"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
+                android:layout_height="36dp"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
+                android:fontFamily="sans-serif-medium"
                 android:gravity="center"
-                android:paddingHorizontal="8dp"
+                android:paddingHorizontal="6dp"
                 android:text="See all"
                 android:textColor="@color/accent_text"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 

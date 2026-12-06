@@ -1,5 +1,6 @@
 package com.example.expensetracker
 
+import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
@@ -11,8 +12,6 @@ import android.graphics.RectF
 import android.os.Build
 import android.util.AttributeSet
 import android.view.Gravity
-import android.view.View
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -20,16 +19,15 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * Floating bottom navigation bar with a curved "cradle" notch.
  *
- * - 4 tabs (Home, History, Analytics, Profile).
- * - The active tab is shown as a raised lime circle (the "puck") sitting inside the notch.
- * - When another tab is tapped, the notch and the puck slide to it.
- *
- * Sizes (in dp) follow the HTML design: bar height 64, corner 24, notch 64 wide x 30 deep,
- * puck 40, raised 16 above the bar.
+ * Exact proportions and cubic ease-out animation from the HTML redesign:
+ * - 4 tabs (Home, History, Analytics, Profile) at 20.9%, 40.3%, 59.7%, 79.1% of bar width
+ * - Bar height 64dp, corner radius 24dp, notch 64dp wide x 30dp deep
+ * - Raised 40dp lime puck sitting 16dp above the bar top
  */
 class CurvedBottomNavView @JvmOverloads constructor(
     context: Context,
@@ -46,6 +44,9 @@ class CurvedBottomNavView @JvmOverloads constructor(
         Item(R.drawable.ic_nav_profile, "Profile")
     )
 
+    // Exact tab center fractions from HTML: CX=[56,108,160,212] on width 268
+    private val centerFractions = floatArrayOf(56f / 268f, 108f / 268f, 160f / 268f, 212f / 268f)
+
     /** Called when the user picks a tab. Gives the new tab index. */
     var onItemSelected: ((Int) -> Unit)? = null
 
@@ -58,16 +59,20 @@ class CurvedBottomNavView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private fun dp(value: Float) = value * density
 
-    // ----- Design values (dp) -----
-    private val barHeight = dp(64f)
-    private val topSpace = dp(18f)          // free room above the bar for the raised puck
-    private val bottomSpace = dp(10f)       // room below the bar for the soft shadow
-    private val cornerRadius = dp(24f)
-    private val notchHalfWidth = dp(32f)
-    private val notchDepth = dp(30f)
-    private val notchControl = dp(22f)
-    private val puckSize = dp(40f)
-    private val puckRaise = dp(16f)
+    // ----- Design values (dp) — scaled proportionally for 400-427dp Android screens -----
+    private val barHeight = dp(68f)
+    private val topSpace = dp(22f)          // room above bar for the 20dp raised puck
+    private val bottomSpace = dp(10f)       // room below bar for soft drop shadow
+    private val cornerRadius = dp(26f)
+    private val notchHalfWidth = dp(38f)
+    private val notchDepth = dp(36f)
+    private val notchControl = dp(26f)
+    private val puckSize = dp(48f)
+    private val puckRaise = dp(19f)
+    private val iconSize = dp(25f).toInt()
+    private val tabHitWidth = dp(56f)
+    private val tabTopOffset = dp(14f)
+    private val tabHeight = dp(48f)
 
     // ----- Paint -----
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -94,22 +99,25 @@ class CurvedBottomNavView @JvmOverloads constructor(
     private var notchX = 0f
     private var animator: ValueAnimator? = null
 
+    // Cubic ease-out: 1 - (1 - t)^3 (exact curve used in HTML JS)
+    private val cubicEaseOut = TimeInterpolator { t -> 1f - (1f - t).pow(3) }
+
     private val inactiveTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.nav_icon_inactive))
     private val activeTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.nav_icon_active))
 
     init {
         clipChildren = false
         clipToPadding = false
-        // We draw the bar ourselves in onDraw().
         setWillNotDraw(false)
 
         items.forEachIndexed { index, item ->
+            val padH = ((tabHitWidth - iconSize) / 2).toInt()
+            val padV = ((tabHeight - iconSize) / 2).toInt()
             val tab = ImageView(context).apply {
                 setImageResource(item.icon)
                 imageTintList = inactiveTint
-                scaleType = ImageView.ScaleType.CENTER
-                // Icons sit a little lower than the exact bar center (matches the HTML design).
-                setPadding(0, dp(6f).toInt(), 0, 0)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                setPadding(padH, padV, padH, padV)
                 contentDescription = item.label
                 isClickable = true
                 isFocusable = true
@@ -123,20 +131,18 @@ class CurvedBottomNavView @JvmOverloads constructor(
         puck.apply {
             setBackgroundResource(R.drawable.bg_nav_puck)
             elevation = dp(8f)
-            // Soft lime glow under the puck (Android 9+).
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 outlineSpotShadowColor = ContextCompat.getColor(context, R.color.lime)
                 outlineAmbientShadowColor = ContextCompat.getColor(context, R.color.lime)
             }
-            // The tab icon below already describes the screen for TalkBack.
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         puckIcon.apply {
             setImageResource(items[0].icon)
             imageTintList = activeTint
-            scaleType = ImageView.ScaleType.CENTER
+            scaleType = ImageView.ScaleType.FIT_CENTER
         }
-        puck.addView(puckIcon, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, Gravity.CENTER))
+        puck.addView(puckIcon, LayoutParams(iconSize, iconSize, Gravity.CENTER))
         addView(puck, LayoutParams(puckSize.toInt(), puckSize.toInt()))
 
         updateTabIconVisibility(animate = false)
@@ -149,11 +155,6 @@ class CurvedBottomNavView @JvmOverloads constructor(
 
     // ---------------------------------------------------------------- public API
 
-    /**
-     * Select a tab from code.
-     * @param animate slide the notch and puck (true) or jump directly (false)
-     * @param notify also call [onItemSelected]
-     */
     fun select(index: Int, animate: Boolean = true, notify: Boolean = false) {
         require(index in items.indices) { "Tab index out of range: $index" }
         val changed = index != selectedIndex
@@ -181,11 +182,10 @@ class CurvedBottomNavView @JvmOverloads constructor(
         val height = (topSpace + barHeight + bottomSpace).toInt()
         val width = MeasureSpec.getSize(widthMeasureSpec)
         setMeasuredDimension(width, height)
-        val tabWidth = tabSpacing(width.toFloat()).toInt()
         tabViews.forEach {
             it.measure(
-                MeasureSpec.makeMeasureSpec(tabWidth, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(barHeight.toInt(), MeasureSpec.EXACTLY)
+                MeasureSpec.makeMeasureSpec(tabHitWidth.toInt(), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(tabHeight.toInt(), MeasureSpec.EXACTLY)
             )
         }
         puck.measure(
@@ -196,14 +196,14 @@ class CurvedBottomNavView @JvmOverloads constructor(
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         val w = (right - left).toFloat()
-        val tabWidth = tabSpacing(w)
+        val tabTop = (topSpace + tabTopOffset).toInt()
         tabViews.forEachIndexed { index, tab ->
             val center = centerXFor(index, w)
             tab.layout(
-                (center - tabWidth / 2).toInt(),
-                topSpace.toInt(),
-                (center + tabWidth / 2).toInt(),
-                (topSpace + barHeight).toInt()
+                (center - tabHitWidth / 2).toInt(),
+                tabTop,
+                (center + tabHitWidth / 2).toInt(),
+                (tabTop + tabHeight).toInt()
             )
         }
         puck.layout(0, (topSpace - puckRaise).toInt(), puckSize.toInt(), (topSpace - puckRaise + puckSize).toInt())
@@ -213,16 +213,11 @@ class CurvedBottomNavView @JvmOverloads constructor(
         positionPuck()
     }
 
-    /** First and last tab centers keep a safe distance from the rounded corners. */
-    private fun firstCenter() = cornerRadius + notchHalfWidth
-
-    private fun tabSpacing(w: Float): Float {
-        val first = firstCenter()
-        return (w - 2 * first) / (items.size - 1)
-    }
-
     private fun centerXFor(index: Int, w: Float = width.toFloat()): Float {
-        return firstCenter() + index * tabSpacing(w)
+        if (w <= 0f) return 0f
+        val minCx = cornerRadius + notchHalfWidth
+        val maxCx = w - cornerRadius - notchHalfWidth
+        return (w * centerFractions[index]).coerceIn(minCx, maxCx)
     }
 
     // ---------------------------------------------------------------- animation
@@ -238,7 +233,7 @@ class CurvedBottomNavView @JvmOverloads constructor(
         val start = notchX
         animator = ValueAnimator.ofFloat(start, target).apply {
             duration = 320L
-            interpolator = DecelerateInterpolator(2f)
+            interpolator = cubicEaseOut
             addUpdateListener {
                 notchX = it.animatedValue as Float
                 positionPuck()
@@ -246,12 +241,11 @@ class CurvedBottomNavView @JvmOverloads constructor(
             }
             start()
         }
-        // Small "pop" of the puck when it lands.
-        puck.animate().cancel()
-        puck.scaleX = 0.85f
-        puck.scaleY = 0.85f
-        puck.animate().scaleX(1f).scaleY(1f).setDuration(360L)
-            .setInterpolator(OvershootInterpolator(2.2f)).start()
+        puckIcon.animate().cancel()
+        puckIcon.scaleX = 0.7f
+        puckIcon.scaleY = 0.7f
+        puckIcon.animate().scaleX(1f).scaleY(1f).setDuration(260L)
+            .setInterpolator(OvershootInterpolator(1.6f)).start()
     }
 
     private fun positionPuck() {
@@ -263,7 +257,7 @@ class CurvedBottomNavView @JvmOverloads constructor(
             val target = if (index == selectedIndex) 0f else 1f
             tab.isSelected = index == selectedIndex
             if (animate) {
-                tab.animate().alpha(target).setDuration(150L).start()
+                tab.animate().alpha(target).setDuration(140L).start()
             } else {
                 tab.animate().cancel()
                 tab.alpha = target
@@ -278,13 +272,12 @@ class CurvedBottomNavView @JvmOverloads constructor(
         if (width == 0) return
         buildBarPath(notchX)
 
-        // Soft drop shadow made of a few translucent strokes (works on every Android version).
         val shadowOffset = dp(4f)
         canvas.save()
         canvas.translate(0f, shadowOffset)
-        for (i in 1..6) {
+        for (i in 1..5) {
             shadowPaint.strokeWidth = dp(i * 2f)
-            shadowPaint.alpha = 9
+            shadowPaint.alpha = 8
             canvas.drawPath(barPath, shadowPaint)
         }
         canvas.restore()
@@ -298,7 +291,6 @@ class CurvedBottomNavView @JvmOverloads constructor(
         val top = topSpace
         val bottom = topSpace + barHeight
         val r = cornerRadius
-        // Keep the whole notch inside the straight part of the top edge.
         val cx = min(max(centerX, r + notchHalfWidth), w - r - notchHalfWidth)
 
         barPath.reset()

@@ -92,45 +92,44 @@ class NotificationsFragment : Fragment() {
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT
                     ).apply {
-                        if (i < stats.lastIndex) bottomMargin = (12 * density).toInt()
+                        if (i < stats.lastIndex) bottomMargin = (16 * density).toInt()
                     }
                     gravity = Gravity.CENTER_VERTICAL
                     orientation = LinearLayout.HORIZONTAL
                 }
 
                 val dot = View(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams((10 * density).toInt(), (10 * density).toInt())
+                    layoutParams = LinearLayout.LayoutParams((12 * density).toInt(), (12 * density).toInt())
                     setBackgroundResource(R.drawable.bg_dot)
                     backgroundTintList = ColorStateList.valueOf(color)
                 }
 
                 val name = TextView(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams((76 * density).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        marginStart = (8 * density).toInt()
+                    layoutParams = LinearLayout.LayoutParams((92 * density).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                        marginStart = (10 * density).toInt()
                     }
                     text = stat.name
-                    textSize = 13f
+                    textSize = 15f
                     setTextColor(primaryColor)
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 }
 
                 val progress = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, (6 * density).toInt(), 1f).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, (10 * density).toInt(), 1f).apply {
                         marginStart = (8 * density).toInt()
-                        marginEnd = (10 * density).toInt()
+                        marginEnd = (12 * density).toInt()
                     }
+                    progressDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.bg_progress_bar)
                     max = 100
                     progress = ((stat.amount / maxAmount) * 100).toInt().coerceAtLeast(4)
                     progressTintList = ColorStateList.valueOf(color)
-                    progressBackgroundTintList = ColorStateList.valueOf(
-                        ContextCompat.getColor(requireContext(), R.color.bg_chip)
-                    )
                 }
 
                 val amount = TextView(requireContext()).apply {
                     layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     text = Format.taka(stat.amount)
-                    textSize = 13f
+                    textSize = 15f
+                    fontFeatureSettings = "tnum"
                     setTextColor(primaryColor)
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                 }

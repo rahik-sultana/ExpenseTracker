@@ -111,23 +111,27 @@ class DashboardFragment : Fragment() {
         val bars = view.findViewById<LinearLayout>(R.id.weekBars)
         val days = view.findViewById<LinearLayout>(R.id.weekDays)
         val density = resources.displayMetrics.density
-        val maxHeight = (72 * density)
+        val maxHeight = 96 * density
+        val barGap = (6 * density).toInt()
         bars.removeAllViews()
         days.removeAllViews()
 
         values.forEachIndexed { index, value ->
             val isHighest = index == highest
 
-            // One column: a rounded bar, aligned to the bottom
+            // One column: wide rounded bar filling the column width (like flex: 1; gap: 8px in HTML)
             val column = LinearLayout(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+                gravity = Gravity.BOTTOM
             }
             val bar = View(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(
-                    (16 * density).toInt(),
-                    (maxHeight * value / maxValue).toInt().coerceAtLeast((6 * density).toInt())
-                )
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (maxHeight * value / maxValue).toInt().coerceAtLeast((8 * density).toInt())
+                ).apply {
+                    marginStart = barGap
+                    marginEnd = barGap
+                }
                 setBackgroundResource(if (isHighest) R.drawable.bg_bar_active else R.drawable.bg_bar_inactive)
                 contentDescription = "${labels[index]}: ${Format.taka(value)}"
             }

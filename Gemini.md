@@ -109,7 +109,7 @@ Development is progressing with modern UI/UX overhaul:
   - **Edge-to-Edge & Insets:** `enableEdgeToEdge()` with `applySystemBarInsets()` (`InsetsExt.kt`) so top glow and backgrounds bleed behind status/gesture bars cleanly without overlap.
   - **Animated Bottom Navigation:** Custom `CurvedBottomNavView` with 4 tabs (`Home`, `History`, `Analytics`, `Profile`), sliding curved cradle notch, and raised lime active puck over a bottom gradient fade (`bg_nav_fade.xml`).
   - **App Logo & Branding:** Official Obsidian + Lime trend mark (`ic_app_logo.xml`).
-- **Implemented Screens:** Welcome / Onboarding (`WelcomeActivity`), Dashboard (`DashboardFragment`), Add Transaction (`AddExpenseActivity`), History (`HistoryFragment`), Analytics (`NotificationsFragment` with `DonutChartView`), Profile & Settings (`ProfileFragment`). Currently backed by `SampleData` until the database phase.
+- **Implemented Screens:** Animated Splash (`SplashActivity` with `SplashLogoView`), Welcome / Onboarding (`WelcomeActivity`), Dashboard (`DashboardFragment`), Add Transaction (`AddExpenseActivity`), History (`HistoryFragment`), Analytics (`NotificationsFragment` with `DonutChartView`), Profile & Settings (`ProfileFragment`). Currently backed by `SampleData` until the database phase.
 
 ## 11. Golden Rule
 My confirmed requirements are the source of truth.

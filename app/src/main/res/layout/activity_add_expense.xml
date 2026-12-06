@@ -25,13 +25,11 @@
             android:orientation="horizontal">
 
             <TextView
+                style="@style/TextScreenTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="New Transaction"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:text="New Transaction" />
 
             <ImageView
                 android:id="@+id/btnClose"
@@ -109,7 +107,7 @@
                 android:paddingVertical="3dp"
                 android:text="৳"
                 android:textColor="@color/on_lime"
-                android:textSize="26sp"
+                android:textSize="30sp"
                 android:textStyle="bold" />
 
             <EditText
@@ -117,16 +115,18 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:background="@null"
+                android:fontFamily="sans-serif-black"
+                android:fontFeatureSettings="tnum"
                 android:hint="0"
                 android:importantForAutofill="no"
                 android:inputType="number"
+                android:letterSpacing="-0.03"
                 android:maxWidth="240dp"
-                android:minWidth="90dp"
+                android:minWidth="80dp"
                 android:singleLine="true"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_muted"
-                android:textSize="42sp"
-                android:textStyle="bold" />
+                android:textSize="48sp" />
         </LinearLayout>
 
         <!-- Category 4x2 Grid -->
@@ -148,7 +148,7 @@
             <LinearLayout
                 android:id="@+id/catFood"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_selected"
@@ -172,7 +172,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Food"
                     android:textColor="@color/text_primary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -180,7 +180,7 @@
             <LinearLayout
                 android:id="@+id/catTransport"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -204,7 +204,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Transport"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -212,7 +212,7 @@
             <LinearLayout
                 android:id="@+id/catShopping"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -236,7 +236,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Shopping"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -244,7 +244,7 @@
             <LinearLayout
                 android:id="@+id/catBills"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -268,7 +268,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Bills"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
@@ -283,7 +283,7 @@
             <LinearLayout
                 android:id="@+id/catLeisure"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginEnd="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -307,7 +307,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Leisure"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -315,7 +315,7 @@
             <LinearLayout
                 android:id="@+id/catEducation"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -339,7 +339,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Education"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -347,7 +347,7 @@
             <LinearLayout
                 android:id="@+id/catHealth"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginHorizontal="3dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -371,7 +371,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Health"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
@@ -379,7 +379,7 @@
             <LinearLayout
                 android:id="@+id/catOther"
                 android:layout_width="0dp"
-                android:layout_height="74dp"
+                android:layout_height="84dp"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_tag_unselected"
@@ -403,7 +403,7 @@
                     android:layout_marginTop="5dp"
                     android:text="Other"
                     android:textColor="@color/text_secondary"
-                    android:textSize="11sp"
+                    android:textSize="12sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
