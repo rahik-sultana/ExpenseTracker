@@ -19,7 +19,7 @@ import java.util.Locale
 class AddExpenseActivity : AppCompatActivity() {
 
     private var selectedType: String = "EXPENSE"
-    private var selectedCategory: String = "Food"
+    private var selectedCategory: Category = Category.FOOD
     private val calendar: Calendar = Calendar.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -54,23 +54,23 @@ class AddExpenseActivity : AppCompatActivity() {
 
         // Category 4x2 Grid
         val categories = listOf(
-            Triple(findViewById<LinearLayout>(R.id.catFood), findViewById<ImageView>(R.id.iconFood), findViewById<TextView>(R.id.tvCatFood) to "Food"),
-            Triple(findViewById<LinearLayout>(R.id.catTransport), findViewById<ImageView>(R.id.iconTransport), findViewById<TextView>(R.id.tvCatTransport) to "Transport"),
-            Triple(findViewById<LinearLayout>(R.id.catShopping), findViewById<ImageView>(R.id.iconShopping), findViewById<TextView>(R.id.tvCatShopping) to "Shopping"),
-            Triple(findViewById<LinearLayout>(R.id.catBills), findViewById<ImageView>(R.id.iconBills), findViewById<TextView>(R.id.tvCatBills) to "Bills"),
-            Triple(findViewById<LinearLayout>(R.id.catLeisure), findViewById<ImageView>(R.id.iconLeisure), findViewById<TextView>(R.id.tvCatLeisure) to "Leisure"),
-            Triple(findViewById<LinearLayout>(R.id.catEducation), findViewById<ImageView>(R.id.iconEducation), findViewById<TextView>(R.id.tvCatEducation) to "Education"),
-            Triple(findViewById<LinearLayout>(R.id.catHealth), findViewById<ImageView>(R.id.iconHealth), findViewById<TextView>(R.id.tvCatHealth) to "Health"),
-            Triple(findViewById<LinearLayout>(R.id.catOther), findViewById<ImageView>(R.id.iconOther), findViewById<TextView>(R.id.tvCatOther) to "Other")
+            Triple(findViewById<LinearLayout>(R.id.catFood), findViewById<ImageView>(R.id.iconFood), findViewById<TextView>(R.id.tvCatFood) to Category.FOOD),
+            Triple(findViewById<LinearLayout>(R.id.catTransport), findViewById<ImageView>(R.id.iconTransport), findViewById<TextView>(R.id.tvCatTransport) to Category.TRANSPORT),
+            Triple(findViewById<LinearLayout>(R.id.catShopping), findViewById<ImageView>(R.id.iconShopping), findViewById<TextView>(R.id.tvCatShopping) to Category.SHOPPING),
+            Triple(findViewById<LinearLayout>(R.id.catBills), findViewById<ImageView>(R.id.iconBills), findViewById<TextView>(R.id.tvCatBills) to Category.BILLS),
+            Triple(findViewById<LinearLayout>(R.id.catLeisure), findViewById<ImageView>(R.id.iconLeisure), findViewById<TextView>(R.id.tvCatLeisure) to Category.LEISURE),
+            Triple(findViewById<LinearLayout>(R.id.catEducation), findViewById<ImageView>(R.id.iconEducation), findViewById<TextView>(R.id.tvCatEducation) to Category.EDUCATION),
+            Triple(findViewById<LinearLayout>(R.id.catHealth), findViewById<ImageView>(R.id.iconHealth), findViewById<TextView>(R.id.tvCatHealth) to Category.HEALTH),
+            Triple(findViewById<LinearLayout>(R.id.catOther), findViewById<ImageView>(R.id.iconOther), findViewById<TextView>(R.id.tvCatOther) to Category.OTHER)
         )
 
-        fun selectCategory(catName: String) {
-            selectedCategory = catName
+        fun selectCategory(category: Category) {
+            selectedCategory = category
             val activeColor = ContextCompat.getColor(this, R.color.text_primary)
             val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
             categories.forEach { (tile, icon, textPair) ->
-                val (label, name) = textPair
-                val isSelected = name == catName
+                val (label, cat) = textPair
+                val isSelected = cat == category
                 tile.setBackgroundResource(if (isSelected) R.drawable.bg_tag_selected else R.drawable.bg_tag_unselected)
                 icon.setColorFilter(if (isSelected) activeColor else inactiveColor)
                 label.setTextColor(if (isSelected) activeColor else inactiveColor)
@@ -98,22 +98,36 @@ class AddExpenseActivity : AppCompatActivity() {
             ).show()
         }
 
-        // Save Button
+        // Save Button -> Persist to SQLite database
         val etBigAmount = findViewById<EditText>(R.id.etBigAmount)
+        val etNote = findViewById<EditText>(R.id.etNote)
         findViewById<MaterialButton>(R.id.btnSaveTransaction).setOnClickListener {
-            val amountStr = etBigAmount.text.toString().trim()
-            val amount = amountStr.toLongOrNull()
+            val amount = etBigAmount.text.toString().trim().toLongOrNull()
             if (amount == null || amount <= 0) {
                 etBigAmount.error = "Please enter a valid amount"
                 etBigAmount.requestFocus()
                 return@setOnClickListener
             }
 
-            Toast.makeText(
-                this,
-                "Saved $selectedType: ${Format.taka(amount)} ($selectedCategory)",
-                Toast.LENGTH_SHORT
-            ).show()
+            val isIncome = selectedType == "INCOME"
+            val categoryToSave = if (isIncome && selectedCategory == Category.FOOD) Category.INCOME else selectedCategory
+            val note = etNote.text.toString().trim()
+            val title = when {
+                note.isNotEmpty() -> note
+                selectedType == "TRANSFER" -> "Transfer (${categoryToSave.label})"
+                else -> categoryToSave.label
+            }
+
+            TransactionRepository.add(
+                context = this,
+                title = title,
+                category = categoryToSave,
+                amount = amount,
+                isIncome = isIncome,
+                timeMillis = calendar.timeInMillis
+            )
+
+            Toast.makeText(this, "Saved ${Format.taka(amount)}", Toast.LENGTH_SHORT).show()
             finish()
         }
     }

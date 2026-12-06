@@ -8,6 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,7 +21,7 @@ class HistoryFragment : Fragment() {
 
     private var activeFilter = Filter.ALL
     private var query = ""
-    private val allTransactions by lazy { SampleData.transactions() }
+    private var allTransactions: List<Transaction> = emptyList()
     private lateinit var adapter: TransactionAdapter
     private lateinit var rvHistory: RecyclerView
     private lateinit var tvEmpty: TextView
@@ -38,7 +40,9 @@ class HistoryFragment : Fragment() {
 
         rvHistory = view.findViewById(R.id.rvHistory)
         tvEmpty = view.findViewById(R.id.tvEmptyHistory)
-        adapter = TransactionAdapter(showDay = false)
+        adapter = TransactionAdapter(showDay = false) { tx ->
+            confirmDelete(tx)
+        }
         rvHistory.layoutManager = LinearLayoutManager(requireContext())
         rvHistory.adapter = adapter
 
@@ -69,8 +73,29 @@ class HistoryFragment : Fragment() {
             }
             override fun afterTextChanged(s: Editable?) = Unit
         })
+    }
 
+    override fun onResume() {
+        super.onResume()
+        reloadFromDb()
+    }
+
+    private fun reloadFromDb() {
+        allTransactions = TransactionRepository.getAll(requireContext())
         refreshList()
+    }
+
+    private fun confirmDelete(tx: Transaction) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Delete transaction?")
+            .setMessage("${tx.title} (${Format.signedTaka(tx)})")
+            .setPositiveButton("Delete") { _, _ ->
+                TransactionRepository.delete(requireContext(), tx.id)
+                Toast.makeText(requireContext(), "Deleted", Toast.LENGTH_SHORT).show()
+                reloadFromDb()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun refreshList() {
@@ -89,6 +114,11 @@ class HistoryFragment : Fragment() {
         if (filtered.isEmpty()) {
             rvHistory.visibility = View.GONE
             tvEmpty.visibility = View.VISIBLE
+            tvEmpty.text = if (allTransactions.isEmpty()) {
+                "No transactions yet"
+            } else {
+                "No matching transactions"
+            }
             return
         }
 

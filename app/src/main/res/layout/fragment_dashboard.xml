@@ -363,5 +363,15 @@
             android:nestedScrollingEnabled="false"
             android:overScrollMode="never" />
 
+        <TextView
+            android:id="@+id/tvEmptyRecent"
+            style="@style/TextCaption"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingVertical="24dp"
+            android:text="No transactions yet. Tap Add ৳ to log your first one."
+            android:visibility="gone" />
+
     </LinearLayout>
 </ScrollView>

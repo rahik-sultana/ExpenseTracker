@@ -11,10 +11,11 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import java.util.Calendar
 
 class NotificationsFragment : Fragment() {
 
-    private data class CategoryStat(val name: String, val amount: Long, val colorRes: Int)
+    private var selectedPeriod = 1 // 0 = Week, 1 = Month, 2 = Year
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,116 +34,165 @@ class NotificationsFragment : Fragment() {
         val tabYear = view.findViewById<TextView>(R.id.tabYear)
         val tabs = listOf(tabWeek to 0, tabMonth to 1, tabYear to 2)
 
-        fun renderPeriod(periodIndex: Int) {
-            val primaryColor = ContextCompat.getColor(requireContext(), R.color.text_primary)
-            val secondaryColor = ContextCompat.getColor(requireContext(), R.color.text_secondary)
-            tabs.forEach { (tab, index) ->
-                val isSelected = index == periodIndex
-                tab.setBackgroundResource(
-                    if (isSelected) R.drawable.bg_segment_expense_selected
-                    else R.drawable.bg_segment_unselected
-                )
-                tab.elevation = if (isSelected) 4f else 0f
-                tab.setTextColor(if (isSelected) primaryColor else secondaryColor)
-            }
-
-            val stats = when (periodIndex) {
-                0 -> listOf(
-                    CategoryStat("Food", 1420, R.color.lime),
-                    CategoryStat("Transport", 680, R.color.ink),
-                    CategoryStat("Shopping", 620, R.color.amber),
-                    CategoryStat("Bills", 400, R.color.sky),
-                    CategoryStat("Other", 300, R.color.expense)
-                )
-                2 -> listOf(
-                    CategoryStat("Food", 72400, R.color.lime),
-                    CategoryStat("Transport", 34200, R.color.ink),
-                    CategoryStat("Shopping", 28900, R.color.amber),
-                    CategoryStat("Bills", 24600, R.color.sky),
-                    CategoryStat("Other", 19900, R.color.expense)
-                )
-                else -> listOf(
-                    CategoryStat("Food", 6517, R.color.lime),
-                    CategoryStat("Transport", 3087, R.color.ink),
-                    CategoryStat("Shopping", 2744, R.color.amber),
-                    CategoryStat("Bills", 2401, R.color.sky),
-                    CategoryStat("Other", 2401, R.color.expense)
-                )
-            }
-
-            val total = stats.sumOf { it.amount }
-            view.findViewById<TextView>(R.id.tvAnalyticsTotal).text = Format.taka(total)
-
-            val donut = view.findViewById<DonutChartView>(R.id.donutChart)
-            donut.setSlices(
-                stats.map {
-                    DonutChartView.Slice(it.amount.toFloat(), ContextCompat.getColor(requireContext(), it.colorRes))
-                }
-            )
-
-            val container = view.findViewById<LinearLayout>(R.id.breakdownContainer)
-            container.removeAllViews()
-            val maxAmount = stats.maxOf { it.amount }.toFloat()
-            val density = resources.displayMetrics.density
-
-            stats.forEachIndexed { i, stat ->
-                val color = ContextCompat.getColor(requireContext(), stat.colorRes)
-                val row = LinearLayout(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        if (i < stats.lastIndex) bottomMargin = (16 * density).toInt()
-                    }
-                    gravity = Gravity.CENTER_VERTICAL
-                    orientation = LinearLayout.HORIZONTAL
-                }
-
-                val dot = View(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams((12 * density).toInt(), (12 * density).toInt())
-                    setBackgroundResource(R.drawable.bg_dot)
-                    backgroundTintList = ColorStateList.valueOf(color)
-                }
-
-                val name = TextView(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams((92 * density).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                        marginStart = (10 * density).toInt()
-                    }
-                    text = stat.name
-                    textSize = 15f
-                    setTextColor(primaryColor)
-                    setTypeface(typeface, android.graphics.Typeface.BOLD)
-                }
-
-                val progress = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply {
-                    layoutParams = LinearLayout.LayoutParams(0, (10 * density).toInt(), 1f).apply {
-                        marginStart = (8 * density).toInt()
-                        marginEnd = (12 * density).toInt()
-                    }
-                    progressDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.bg_progress_bar)
-                    max = 100
-                    progress = ((stat.amount / maxAmount) * 100).toInt().coerceAtLeast(4)
-                    progressTintList = ColorStateList.valueOf(color)
-                }
-
-                val amount = TextView(requireContext()).apply {
-                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    text = Format.taka(stat.amount)
-                    textSize = 15f
-                    fontFeatureSettings = "tnum"
-                    setTextColor(primaryColor)
-                    setTypeface(typeface, android.graphics.Typeface.BOLD)
-                }
-
-                row.addView(dot)
-                row.addView(name)
-                row.addView(progress)
-                row.addView(amount)
-                container.addView(row)
+        tabs.forEach { (tab, index) ->
+            tab.setOnClickListener {
+                selectedPeriod = index
+                renderPeriod(view)
             }
         }
+    }
 
-        tabs.forEach { (tab, index) -> tab.setOnClickListener { renderPeriod(index) } }
-        renderPeriod(1)
+    override fun onResume() {
+        super.onResume()
+        view?.let { renderPeriod(it) }
+    }
+
+    private fun renderPeriod(view: View) {
+        val tabWeek = view.findViewById<TextView>(R.id.tabWeek)
+        val tabMonth = view.findViewById<TextView>(R.id.tabMonth)
+        val tabYear = view.findViewById<TextView>(R.id.tabYear)
+        val tabs = listOf(tabWeek to 0, tabMonth to 1, tabYear to 2)
+
+        val primaryColor = ContextCompat.getColor(requireContext(), R.color.text_primary)
+        val secondaryColor = ContextCompat.getColor(requireContext(), R.color.text_secondary)
+        tabs.forEach { (tab, index) ->
+            val isSelected = index == selectedPeriod
+            tab.setBackgroundResource(
+                if (isSelected) R.drawable.bg_segment_expense_selected
+                else R.drawable.bg_segment_unselected
+            )
+            tab.elevation = if (isSelected) 4f else 0f
+            tab.setTextColor(if (isSelected) primaryColor else secondaryColor)
+        }
+
+        val expenses = filterExpensesForPeriod(selectedPeriod)
+        val total = expenses.sumOf { it.amount }
+        view.findViewById<TextView>(R.id.tvAnalyticsTotal).text = Format.taka(total)
+
+        val grouped = expenses
+            .groupBy { it.category }
+            .map { (cat, list) -> cat to list.sumOf { it.amount } }
+            .sortedByDescending { it.second }
+
+        val donut = view.findViewById<DonutChartView>(R.id.donutChart)
+        donut.setSlices(
+            grouped.map { (cat, amt) ->
+                DonutChartView.Slice(amt.toFloat(), ContextCompat.getColor(requireContext(), colorFor(cat)))
+            }
+        )
+
+        val container = view.findViewById<LinearLayout>(R.id.breakdownContainer)
+        container.removeAllViews()
+
+        val tvInsight = view.findViewById<TextView>(R.id.tvAiInsight)
+        if (grouped.isEmpty()) {
+            tvInsight.text = "No expenses recorded for this period yet. Tap Add ৳ on Home to start tracking."
+            return
+        }
+
+        val maxAmount = grouped.maxOf { it.second }.toFloat().coerceAtLeast(1f)
+        val density = resources.displayMetrics.density
+
+        grouped.forEachIndexed { i, (cat, amt) ->
+            val color = ContextCompat.getColor(requireContext(), colorFor(cat))
+            val row = LinearLayout(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    if (i < grouped.lastIndex) bottomMargin = (16 * density).toInt()
+                }
+                gravity = Gravity.CENTER_VERTICAL
+                orientation = LinearLayout.HORIZONTAL
+            }
+
+            val dot = View(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams((12 * density).toInt(), (12 * density).toInt())
+                setBackgroundResource(R.drawable.bg_dot)
+                backgroundTintList = ColorStateList.valueOf(color)
+            }
+
+            val name = TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams((92 * density).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginStart = (10 * density).toInt()
+                }
+                text = cat.label
+                textSize = 15f
+                setTextColor(primaryColor)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+
+            val progress = ProgressBar(requireContext(), null, android.R.attr.progressBarStyleHorizontal).apply {
+                layoutParams = LinearLayout.LayoutParams(0, (10 * density).toInt(), 1f).apply {
+                    marginStart = (8 * density).toInt()
+                    marginEnd = (12 * density).toInt()
+                }
+                progressDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.bg_progress_bar)
+                max = 100
+                progress = ((amt / maxAmount) * 100).toInt().coerceAtLeast(4)
+                progressTintList = ColorStateList.valueOf(color)
+            }
+
+            val amount = TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                text = Format.taka(amt)
+                textSize = 15f
+                fontFeatureSettings = "tnum"
+                setTextColor(primaryColor)
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+            }
+
+            row.addView(dot)
+            row.addView(name)
+            row.addView(progress)
+            row.addView(amount)
+            container.addView(row)
+        }
+
+        val topCat = grouped.first()
+        val pct = ((topCat.second * 100) / total.coerceAtLeast(1L)).toInt()
+        val periodName = when (selectedPeriod) {
+            0 -> "this week"
+            2 -> "this year"
+            else -> "this month"
+        }
+        tvInsight.text = "You spent $pct% on ${topCat.first.label} $periodName (${Format.taka(topCat.second)}). Tracking every entry helps spot where to save."
+    }
+
+    private fun filterExpensesForPeriod(period: Int): List<Transaction> {
+        val now = Calendar.getInstance()
+        val startMs = when (period) {
+            0 -> Calendar.getInstance().apply {
+                firstDayOfWeek = Calendar.MONDAY
+                set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            2 -> Calendar.getInstance().apply {
+                set(Calendar.MONTH, Calendar.JANUARY)
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            else -> Calendar.getInstance().apply {
+                set(Calendar.DAY_OF_MONTH, 1)
+                set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+        }
+        val endMs = now.timeInMillis + 24L * 60 * 60 * 1000
+        return TransactionRepository.getAll(requireContext())
+            .filter { !it.isIncome && it.timeMillis in startMs..endMs }
+    }
+
+    private fun colorFor(category: Category): Int = when (category) {
+        Category.FOOD -> R.color.lime
+        Category.TRANSPORT -> R.color.ink
+        Category.SHOPPING -> R.color.amber
+        Category.BILLS -> R.color.sky
+        Category.HEALTH -> R.color.income
+        Category.EDUCATION -> R.color.accent_text
+        Category.LEISURE -> R.color.expense
+        else -> R.color.text_muted
     }
 }

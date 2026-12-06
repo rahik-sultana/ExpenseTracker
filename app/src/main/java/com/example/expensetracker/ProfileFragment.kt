@@ -3,6 +3,7 @@ package com.example.expensetracker
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,6 +12,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -55,6 +57,7 @@ class ProfileFragment : Fragment() {
         val btnResetProfile = view.findViewById<MaterialButton>(R.id.btnResetProfile)
         val btnProfileThemeToggle = view.findViewById<TextView>(R.id.btnProfileThemeToggle)
         val rowMonthlyBudget = view.findViewById<View>(R.id.rowMonthlyBudget)
+        val tvProfileBudgetValue = view.findViewById<TextView>(R.id.tvProfileBudgetValue)
 
         val isDark = UserManager.isDarkMode(requireContext())
         btnProfileThemeToggle.text = if (isDark) "🌙 Dark" else "☀️ Light"
@@ -62,8 +65,34 @@ class ProfileFragment : Fragment() {
             UserManager.setDarkMode(requireContext(), !isDark)
         }
 
+        fun updateBudgetLabel() {
+            val budget = UserManager.getMonthlyBudget(requireContext())
+            tvProfileBudgetValue.text = "${Format.taka(budget)} ›"
+        }
+        updateBudgetLabel()
+
         rowMonthlyBudget.setOnClickListener {
-            Toast.makeText(requireContext(), "Monthly budget: ৳ 30,000", Toast.LENGTH_SHORT).show()
+            val input = EditText(requireContext()).apply {
+                inputType = InputType.TYPE_CLASS_NUMBER
+                setText(UserManager.getMonthlyBudget(requireContext()).toString())
+                setSelection(text.length)
+                setPadding(48, 32, 48, 24)
+            }
+            AlertDialog.Builder(requireContext())
+                .setTitle("Monthly budget (BDT)")
+                .setView(input)
+                .setPositiveButton("Save") { _, _ ->
+                    val newBudget = input.text.toString().trim().toLongOrNull()
+                    if (newBudget != null && newBudget > 0) {
+                        UserManager.saveMonthlyBudget(requireContext(), newBudget)
+                        updateBudgetLabel()
+                        Toast.makeText(requireContext(), "Budget updated", Toast.LENGTH_SHORT).show()
+                    } else {
+                        Toast.makeText(requireContext(), "Enter a valid amount", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
 
         // 1. Populate current user info
@@ -100,15 +129,23 @@ class ProfileFragment : Fragment() {
             Toast.makeText(requireContext(), "Profile name saved successfully!", Toast.LENGTH_SHORT).show()
         }
 
-        // 5. Reset Profile (To re-test onboarding flow)
+        // 5. Reset Profile & Local Data (with confirmation)
         btnResetProfile.setOnClickListener {
-            UserManager.resetUserData(requireContext())
-            Toast.makeText(requireContext(), "Profile reset. Returning to onboarding...", Toast.LENGTH_SHORT).show()
+            AlertDialog.Builder(requireContext())
+                .setTitle("Reset Profile?")
+                .setMessage("This will clear your name, photo, and all saved transactions on this device.")
+                .setPositiveButton("Reset") { _, _ ->
+                    TransactionRepository.clearAll(requireContext())
+                    UserManager.resetUserData(requireContext())
+                    Toast.makeText(requireContext(), "Profile reset. Returning to onboarding...", Toast.LENGTH_SHORT).show()
 
-            val intent = Intent(requireContext(), WelcomeActivity::class.java)
-            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(intent)
-            requireActivity().finish()
+                    val intent = Intent(requireContext(), WelcomeActivity::class.java)
+                    intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    startActivity(intent)
+                    requireActivity().finish()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
     }
 

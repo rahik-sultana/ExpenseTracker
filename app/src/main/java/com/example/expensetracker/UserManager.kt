@@ -15,6 +15,8 @@ object UserManager {
     private const val KEY_USER_NAME = "user_name"
     private const val KEY_PROFILE_IMAGE_URI = "profile_image_uri"
     private const val KEY_IS_DARK_MODE = "is_dark_mode"
+    private const val KEY_MONTHLY_BUDGET = "monthly_budget"
+    private const val DEFAULT_MONTHLY_BUDGET = 30_000L
 
     private fun getPrefs(context: Context): SharedPreferences {
         return context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -91,6 +93,14 @@ object UserManager {
         } else {
             getPrefs(context).edit().putString(KEY_PROFILE_IMAGE_URI, uriString).apply()
         }
+    }
+
+    fun getMonthlyBudget(context: Context): Long {
+        return getPrefs(context).getLong(KEY_MONTHLY_BUDGET, DEFAULT_MONTHLY_BUDGET)
+    }
+
+    fun saveMonthlyBudget(context: Context, budget: Long) {
+        getPrefs(context).edit().putLong(KEY_MONTHLY_BUDGET, budget).apply()
     }
 
     /**

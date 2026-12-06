@@ -17,8 +17,11 @@ import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import java.util.Calendar
+import kotlin.math.abs
 
 class DashboardFragment : Fragment() {
+
+    private lateinit var recentAdapter: TransactionAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -34,10 +37,24 @@ class DashboardFragment : Fragment() {
 
         bindGreeting(view)
         bindThemeToggle(view)
-        bindBalance(view)
-        buildWeekChart(view)
         bindQuickActions(view)
-        bindRecent(view)
+
+        recentAdapter = TransactionAdapter(showDay = true)
+        val list = view.findViewById<RecyclerView>(R.id.rvRecent)
+        list.layoutManager = LinearLayoutManager(requireContext())
+        list.adapter = recentAdapter
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.let { refreshData(it) }
+    }
+
+    private fun refreshData(view: View) {
+        val all = TransactionRepository.getAll(requireContext())
+        bindBalance(view, all)
+        buildWeekChart(view, all)
+        bindRecent(view, all)
     }
 
     // ---- Greeting + avatar ----------------------------------------------------------------
@@ -68,50 +85,80 @@ class DashboardFragment : Fragment() {
         val isDark = UserManager.isDarkMode(requireContext())
         toggle.text = if (isDark) "🌙 Dark" else "☀️ Light"
         toggle.setOnClickListener {
-            // This recreates the screen with the new theme. MainActivity restores the selected tab.
             UserManager.setDarkMode(requireContext(), !isDark)
         }
     }
 
-    // ---- Balance card (demo numbers until the database phase) -------------------------------
+    // ---- Balance card (live from SQLite) --------------------------------------------------
 
-    private fun bindBalance(view: View) {
+    private fun bindBalance(view: View, all: List<Transaction>) {
+        val now = Calendar.getInstance()
+        val currentMonth = now.get(Calendar.MONTH)
+        val currentYear = now.get(Calendar.YEAR)
         val months = arrayOf("January", "February", "March", "April", "May", "June",
             "July", "August", "September", "October", "November", "December")
-        val month = months[Calendar.getInstance().get(Calendar.MONTH)]
-        view.findViewById<TextView>(R.id.tvBalanceLabel).text = "$month balance"
+        view.findViewById<TextView>(R.id.tvBalanceLabel).text = "${months[currentMonth]} balance"
 
-        val income = 42_000L
-        val expense = 17_150L
-        view.findViewById<TextView>(R.id.tvTotalBalance).text = limeCurrency(Format.taka(income - expense))
+        val monthTx = all.filter { tx ->
+            val cal = Calendar.getInstance().apply { timeInMillis = tx.timeMillis }
+            cal.get(Calendar.MONTH) == currentMonth && cal.get(Calendar.YEAR) == currentYear
+        }
+
+        val income = monthTx.filter { it.isIncome }.sumOf { it.amount }
+        val expense = monthTx.filter { !it.isIncome }.sumOf { it.amount }
+        val balance = income - expense
+
+        val balanceText = if (balance < 0) "− ${Format.taka(abs(balance))}" else Format.taka(balance)
+        view.findViewById<TextView>(R.id.tvTotalBalance).text = limeCurrency(balanceText)
         view.findViewById<TextView>(R.id.tvTotalIncome).text = Format.taka(income)
         view.findViewById<TextView>(R.id.tvTotalExpense).text = Format.taka(expense)
     }
 
     /** Colors the ৳ sign lime, like the design. */
     private fun limeCurrency(text: String): CharSequence {
+        val idx = text.indexOf('৳')
+        if (idx < 0) return text
         val spannable = SpannableString(text)
         spannable.setSpan(
             ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lime)),
-            0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            idx, idx + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         return spannable
     }
 
-    // ---- Weekly spending bars -------------------------------------------------------------
+    // ---- Weekly spending bars (Mon–Sun of current week) -----------------------------------
 
-    private fun buildWeekChart(view: View) {
-        val values = longArrayOf(360, 480, 300, 540, 420, 580, 260)   // demo data (Taka)
+    private fun buildWeekChart(view: View, all: List<Transaction>) {
+        val startOfWeek = Calendar.getInstance().apply {
+            firstDayOfWeek = Calendar.MONDAY
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val weekStartMs = startOfWeek.timeInMillis
+        val dayMs = 24L * 60 * 60 * 1000
+        val weekEndMs = weekStartMs + 7 * dayMs
+
+        val values = LongArray(7)
+        all.filter { !it.isIncome && it.timeMillis in weekStartMs until weekEndMs }.forEach { tx ->
+            val dayIndex = ((tx.timeMillis - weekStartMs) / dayMs).toInt().coerceIn(0, 6)
+            values[dayIndex] += tx.amount
+        }
+
         val labels = arrayOf("M", "T", "W", "T", "F", "S", "S")
-        val highest = values.indices.maxByOrNull { values[it] } ?: 0
-        val maxValue = values.max().toFloat()
+        val totalWeek = values.sum()
+        val highest = if (totalWeek > 0) values.indices.maxByOrNull { values[it] } ?: -1 else -1
+        val maxValue = (values.maxOrNull() ?: 0L).coerceAtLeast(1L).toFloat()
 
-        view.findViewById<TextView>(R.id.tvWeekTotal).text = Format.taka(values.sum())
+        view.findViewById<TextView>(R.id.tvWeekTotal).text = Format.taka(totalWeek)
 
         val bars = view.findViewById<LinearLayout>(R.id.weekBars)
         val days = view.findViewById<LinearLayout>(R.id.weekDays)
         val density = resources.displayMetrics.density
         val maxHeight = 96 * density
+        val minBarHeight = (8 * density).toInt()
         val barGap = (6 * density).toInt()
         bars.removeAllViews()
         days.removeAllViews()
@@ -119,16 +166,15 @@ class DashboardFragment : Fragment() {
         values.forEachIndexed { index, value ->
             val isHighest = index == highest
 
-            // One column: wide rounded bar filling the column width (like flex: 1; gap: 8px in HTML)
             val column = LinearLayout(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                 gravity = Gravity.BOTTOM
             }
+            val barHeight = if (value == 0L) minBarHeight
+            else (maxHeight * value / maxValue).toInt().coerceAtLeast(minBarHeight)
+
             val bar = View(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    (maxHeight * value / maxValue).toInt().coerceAtLeast((8 * density).toInt())
-                ).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight).apply {
                     marginStart = barGap
                     marginEnd = barGap
                 }
@@ -164,31 +210,56 @@ class DashboardFragment : Fragment() {
         view.findViewById<View>(R.id.tvSeeAllRecent).setOnClickListener { openHistory() }
 
         view.findViewById<View>(R.id.btnQuickBudget).setOnClickListener {
-            Toast.makeText(requireContext(), "Monthly budget: ৳ 30,000", Toast.LENGTH_SHORT).show()
-        }
-        view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
+            val budget = UserManager.getMonthlyBudget(requireContext())
+            val spent = currentMonthExpenses()
+            val pct = if (budget > 0) ((spent * 100) / budget).toInt() else 0
             Toast.makeText(
                 requireContext(),
-                "Food spending is 40% higher than last month.",
+                "Spent ${Format.taka(spent)} of ${Format.taka(budget)} ($pct%)",
                 Toast.LENGTH_LONG
             ).show()
         }
+        view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
+            val allExpenses = TransactionRepository.getAll(requireContext()).filter { !it.isIncome }
+            val top = allExpenses.groupBy { it.category }.maxByOrNull { it.value.sumOf { t -> t.amount } }
+            val msg = if (top == null) {
+                "Add expenses to unlock spending insights!"
+            } else {
+                val topAmt = top.value.sumOf { it.amount }
+                "Top category: ${top.key.label} (${Format.taka(topAmt)})."
+            }
+            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun currentMonthExpenses(): Long {
+        val now = Calendar.getInstance()
+        val m = now.get(Calendar.MONTH)
+        val y = now.get(Calendar.YEAR)
+        return TransactionRepository.getAll(requireContext())
+            .filter {
+                val c = Calendar.getInstance().apply { timeInMillis = it.timeMillis }
+                !it.isIncome && c.get(Calendar.MONTH) == m && c.get(Calendar.YEAR) == y
+            }
+            .sumOf { it.amount }
     }
 
     private fun openHistory() {
-        // Go through the bottom bar so the notch animates too.
         (activity as? MainActivity)?.openTab(1)
     }
 
     // ---- Recent transactions --------------------------------------------------------------
 
-    private fun bindRecent(view: View) {
-        val adapter = TransactionAdapter(showDay = true)
+    private fun bindRecent(view: View, all: List<Transaction>) {
         val list = view.findViewById<RecyclerView>(R.id.rvRecent)
-        list.layoutManager = LinearLayoutManager(requireContext())
-        list.adapter = adapter
-        adapter.submitList(
-            SampleData.transactions().take(3).map { TransactionListItem.Row(it) }
-        )
+        val empty = view.findViewById<TextView>(R.id.tvEmptyRecent)
+        if (all.isEmpty()) {
+            list.visibility = View.GONE
+            empty.visibility = View.VISIBLE
+        } else {
+            list.visibility = View.VISIBLE
+            empty.visibility = View.GONE
+            recentAdapter.submitList(all.take(3).map { TransactionListItem.Row(it) })
+        }
     }
 }

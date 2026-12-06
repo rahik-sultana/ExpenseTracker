@@ -21,8 +21,10 @@ sealed class TransactionListItem {
  * @param showDay true  -> subtitle is "Today, 1:20 PM" (Dashboard)
  *                false -> subtitle is only the time, because a day heading is shown above (History)
  */
-class TransactionAdapter(private val showDay: Boolean) :
-    ListAdapter<TransactionListItem, RecyclerView.ViewHolder>(DIFF) {
+class TransactionAdapter(
+    private val showDay: Boolean,
+    private val onLongClick: ((Transaction) -> Unit)? = null
+) : ListAdapter<TransactionListItem, RecyclerView.ViewHolder>(DIFF) {
 
     override fun getItemViewType(position: Int) = when (getItem(position)) {
         is TransactionListItem.Header -> TYPE_HEADER
@@ -41,7 +43,7 @@ class TransactionAdapter(private val showDay: Boolean) :
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (val item = getItem(position)) {
             is TransactionListItem.Header -> (holder as HeaderHolder).text.text = item.text
-            is TransactionListItem.Row -> (holder as RowHolder).bind(item.transaction, showDay)
+            is TransactionListItem.Row -> (holder as RowHolder).bind(item.transaction, showDay, onLongClick)
         }
     }
 
@@ -53,7 +55,7 @@ class TransactionAdapter(private val showDay: Boolean) :
         private val subtitle: TextView = view.findViewById(R.id.tvSubtitle)
         private val amount: TextView = view.findViewById(R.id.tvAmount)
 
-        fun bind(tx: Transaction, showDay: Boolean) {
+        fun bind(tx: Transaction, showDay: Boolean, onLongClick: ((Transaction) -> Unit)?) {
             val context = itemView.context
             icon.setImageResource(tx.category.icon)
             title.text = tx.title
@@ -65,6 +67,14 @@ class TransactionAdapter(private val showDay: Boolean) :
             amount.text = Format.signedTaka(tx)
             amount.setTextColor(
                 ContextCompat.getColor(context, if (tx.isIncome) R.color.income else R.color.expense)
+            )
+            itemView.setOnLongClickListener(
+                onLongClick?.let { cb ->
+                    android.view.View.OnLongClickListener {
+                        cb(tx)
+                        true
+                    }
+                }
             )
         }
     }
