@@ -4,14 +4,18 @@ import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Build
 import android.util.AttributeSet
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.animation.OvershootInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -64,11 +68,11 @@ class CurvedBottomNavView @JvmOverloads constructor(
     private val topSpace = dp(22f)          // room above bar for the 20dp raised puck
     private val bottomSpace = dp(10f)       // room below bar for soft drop shadow
     private val cornerRadius = dp(26f)
-    private val notchHalfWidth = dp(38f)
-    private val notchDepth = dp(36f)
-    private val notchControl = dp(26f)
+    private val notchHalfWidth = dp(40f)
+    private val notchDepth = dp(38f)
+    private val notchControl = dp(27f)
     private val puckSize = dp(48f)
-    private val puckRaise = dp(19f)
+    private val puckRaise = dp(16f)
     private val iconSize = dp(25f).toInt()
     private val tabHitWidth = dp(56f)
     private val tabTopOffset = dp(14f)
@@ -85,9 +89,20 @@ class CurvedBottomNavView @JvmOverloads constructor(
         color = ContextCompat.getColor(context, R.color.nav_bar_stroke)
     }
     private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        color = Color.BLACK
+        style = Paint.Style.FILL
+        val isDark = UserManager.isDarkMode(context)
+        color = if (isDark) Color.argb(110, 0, 0, 0) else Color.argb(24, 15, 23, 42)
+        maskFilter = BlurMaskFilter(dp(12f), BlurMaskFilter.Blur.NORMAL)
     }
+    private val puckGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
+    private val haloArchPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = dp(1.2f)
+        color = Color.argb(65, 163, 230, 53)
+    }
+    private val limeColor = ContextCompat.getColor(context, R.color.lime)
 
     private val barPath = Path()
     private val cornerRect = RectF()
@@ -121,8 +136,11 @@ class CurvedBottomNavView @JvmOverloads constructor(
                 contentDescription = item.label
                 isClickable = true
                 isFocusable = true
-                background = selectableBackground()
-                setOnClickListener { onTabClicked(index) }
+                background = null
+                setOnClickListener {
+                    performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                    onTabClicked(index)
+                }
             }
             tabViews.add(tab)
             addView(tab, LayoutParams(0, 0))
@@ -130,11 +148,7 @@ class CurvedBottomNavView @JvmOverloads constructor(
 
         puck.apply {
             setBackgroundResource(R.drawable.bg_nav_puck)
-            elevation = dp(8f)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                outlineSpotShadowColor = ContextCompat.getColor(context, R.color.lime)
-                outlineAmbientShadowColor = ContextCompat.getColor(context, R.color.lime)
-            }
+            elevation = dp(3f)
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         puckIcon.apply {
@@ -146,11 +160,6 @@ class CurvedBottomNavView @JvmOverloads constructor(
         addView(puck, LayoutParams(puckSize.toInt(), puckSize.toInt()))
 
         updateTabIconVisibility(animate = false)
-    }
-
-    private fun selectableBackground() = android.util.TypedValue().let { value ->
-        context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, value, true)
-        ContextCompat.getDrawable(context, value.resourceId)
     }
 
     // ---------------------------------------------------------------- public API
@@ -275,15 +284,39 @@ class CurvedBottomNavView @JvmOverloads constructor(
         val shadowOffset = dp(4f)
         canvas.save()
         canvas.translate(0f, shadowOffset)
-        for (i in 1..5) {
-            shadowPaint.strokeWidth = dp(i * 2f)
-            shadowPaint.alpha = 8
-            canvas.drawPath(barPath, shadowPaint)
-        }
+        canvas.drawPath(barPath, shadowPaint)
         canvas.restore()
 
         canvas.drawPath(barPath, barPaint)
         canvas.drawPath(barPath, strokePaint)
+
+        // Soft light shadow/glow + subtle halo arch around the active puck
+        val puckCenterY = topSpace - puckRaise + puckSize / 2f
+        val glowRadius = puckSize / 2f + dp(14f)
+        puckGlowPaint.shader = RadialGradient(
+            notchX,
+            puckCenterY,
+            glowRadius,
+            intArrayOf(
+                Color.argb(70, Color.red(limeColor), Color.green(limeColor), Color.blue(limeColor)),
+                Color.argb(0, Color.red(limeColor), Color.green(limeColor), Color.blue(limeColor))
+            ),
+            floatArrayOf(0.35f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        canvas.drawCircle(notchX, puckCenterY, glowRadius, puckGlowPaint)
+
+        val archRadius = puckSize / 2f + dp(5f)
+        canvas.drawArc(
+            notchX - archRadius,
+            puckCenterY - archRadius,
+            notchX + archRadius,
+            puckCenterY + archRadius,
+            195f,
+            150f,
+            false,
+            haloArchPaint
+        )
     }
 
     private fun buildBarPath(centerX: Float) {

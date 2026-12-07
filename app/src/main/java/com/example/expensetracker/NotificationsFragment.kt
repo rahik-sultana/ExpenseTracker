@@ -40,6 +40,20 @@ class NotificationsFragment : Fragment() {
                 renderPeriod(view)
             }
         }
+
+        view.findViewById<View>(R.id.cardBudgetLeft).setOnClickListener {
+            val current = UserManager.getMonthlyBudget(requireContext())
+            AppDialogs.showBudgetDialog(requireContext(), current) { newBudget ->
+                UserManager.saveMonthlyBudget(requireContext(), newBudget)
+                CloudSyncManager.saveProfile(UserManager.getUserName(requireContext()), newBudget)
+                renderPeriod(view)
+                AppFeedback.show(
+                    requireActivity(),
+                    "Budget set to ${Format.taka(newBudget)}",
+                    AppFeedback.Tone.SUCCESS
+                )
+            }
+        }
     }
 
     override fun onResume() {
@@ -187,7 +201,7 @@ class NotificationsFragment : Fragment() {
 
         val now = Calendar.getInstance()
         val daysInPeriod = when (selectedPeriod) {
-            0 -> ((now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7 + 1).coerceAtLeast(1)
+            0 -> ((now.get(Calendar.DAY_OF_WEEK) - Calendar.SATURDAY + 7) % 7 + 1).coerceAtLeast(1)
             2 -> now.get(Calendar.DAY_OF_YEAR).coerceAtLeast(1)
             else -> now.get(Calendar.DAY_OF_MONTH).coerceAtLeast(1)
         }
@@ -198,8 +212,8 @@ class NotificationsFragment : Fragment() {
         val now = Calendar.getInstance()
         val startMs = when (period) {
             0 -> Calendar.getInstance().apply {
-                firstDayOfWeek = Calendar.MONDAY
-                set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+                val daysSinceSat = (get(Calendar.DAY_OF_WEEK) - Calendar.SATURDAY + 7) % 7
+                add(Calendar.DAY_OF_YEAR, -daysSinceSat)
                 set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
                 set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
             }.timeInMillis
