@@ -86,16 +86,28 @@ class HistoryFragment : Fragment() {
     }
 
     private fun confirmDelete(tx: Transaction) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Delete transaction?")
-            .setMessage("${tx.title} (${Format.signedTaka(tx)})")
-            .setPositiveButton("Delete") { _, _ ->
-                TransactionRepository.delete(requireContext(), tx.id)
-                Toast.makeText(requireContext(), "Deleted", Toast.LENGTH_SHORT).show()
-                reloadFromDb()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        AppDialogs.showDeleteTransactionDialog(requireContext(), tx) {
+            TransactionRepository.delete(requireContext(), tx.id)
+            reloadFromDb()
+            AppFeedback.show(
+                activity = requireActivity(),
+                message = "Transaction deleted",
+                tone = AppFeedback.Tone.NORMAL,
+                actionLabel = "UNDO",
+                onAction = {
+                    TransactionRepository.add(
+                        context = requireContext(),
+                        title = tx.title,
+                        category = tx.category,
+                        amount = tx.amount,
+                        isIncome = tx.isIncome,
+                        timeMillis = tx.timeMillis
+                    )
+                    reloadFromDb()
+                    AppFeedback.show(requireActivity(), "Restored", AppFeedback.Tone.SUCCESS)
+                }
+            )
+        }
     }
 
     private fun refreshList() {

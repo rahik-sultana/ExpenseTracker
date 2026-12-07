@@ -67,7 +67,10 @@ class NotificationsFragment : Fragment() {
 
         val expenses = filterExpensesForPeriod(selectedPeriod)
         val total = expenses.sumOf { it.amount }
-        view.findViewById<TextView>(R.id.tvAnalyticsTotal).text = Format.taka(total)
+        val tvCenterLabel = view.findViewById<TextView>(R.id.tvAnalyticsCenterLabel)
+        val tvCenterTotal = view.findViewById<TextView>(R.id.tvAnalyticsTotal)
+        tvCenterLabel.text = "Total spent"
+        tvCenterTotal.text = Format.taka(total)
 
         val grouped = expenses
             .groupBy { it.category }
@@ -77,18 +80,46 @@ class NotificationsFragment : Fragment() {
         val donut = view.findViewById<DonutChartView>(R.id.donutChart)
         donut.setSlices(
             grouped.map { (cat, amt) ->
-                DonutChartView.Slice(amt.toFloat(), ContextCompat.getColor(requireContext(), colorFor(cat)))
+                DonutChartView.Slice(amt.toFloat(), ContextCompat.getColor(requireContext(), colorFor(cat)), cat.label)
             }
         )
+        donut.onSliceSelected = { idx ->
+            if (idx != null && idx in grouped.indices) {
+                val (cat, amt) = grouped[idx]
+                val pct = ((amt * 100) / total.coerceAtLeast(1L)).toInt()
+                tvCenterLabel.text = "${cat.label} · $pct%"
+                tvCenterTotal.text = Format.taka(amt)
+            } else {
+                tvCenterLabel.text = "Total spent"
+                tvCenterTotal.text = Format.taka(total)
+            }
+        }
 
         val container = view.findViewById<LinearLayout>(R.id.breakdownContainer)
         container.removeAllViews()
 
-        val tvInsight = view.findViewById<TextView>(R.id.tvAiInsight)
+        val tvEmpty = view.findViewById<TextView>(R.id.tvAnalyticsEmpty)
+        val tvDailyAvg = view.findViewById<TextView>(R.id.tvMetricDailyAvg)
+        val tvTopSpend = view.findViewById<TextView>(R.id.tvMetricTopSpend)
+        val tvBudgetLeft = view.findViewById<TextView>(R.id.tvMetricBudgetLeft)
+
+        val monthSpent = filterExpensesForPeriod(1).sumOf { it.amount }
+        val budgetLeft = UserManager.getMonthlyBudget(requireContext()) - monthSpent
+        if (budgetLeft < 0) {
+            tvBudgetLeft.text = "Over ${Format.taka(kotlin.math.abs(budgetLeft))}"
+            tvBudgetLeft.setTextColor(ContextCompat.getColor(requireContext(), R.color.expense))
+        } else {
+            tvBudgetLeft.text = Format.taka(budgetLeft)
+            tvBudgetLeft.setTextColor(primaryColor)
+        }
+
         if (grouped.isEmpty()) {
-            tvInsight.text = "No expenses recorded for this period yet. Tap Add ৳ on Home to start tracking."
+            tvEmpty.visibility = View.VISIBLE
+            tvDailyAvg.text = Format.taka(0)
+            tvTopSpend.text = "—"
             return
         }
+        tvEmpty.visibility = View.GONE
 
         val maxAmount = grouped.maxOf { it.second }.toFloat().coerceAtLeast(1f)
         val density = resources.displayMetrics.density
@@ -146,17 +177,21 @@ class NotificationsFragment : Fragment() {
             row.addView(name)
             row.addView(progress)
             row.addView(amount)
+            row.setOnClickListener { donut.selectSlice(i) }
             container.addView(row)
         }
 
         val topCat = grouped.first()
         val pct = ((topCat.second * 100) / total.coerceAtLeast(1L)).toInt()
-        val periodName = when (selectedPeriod) {
-            0 -> "this week"
-            2 -> "this year"
-            else -> "this month"
+        tvTopSpend.text = "${topCat.first.label} · $pct%"
+
+        val now = Calendar.getInstance()
+        val daysInPeriod = when (selectedPeriod) {
+            0 -> ((now.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7 + 1).coerceAtLeast(1)
+            2 -> now.get(Calendar.DAY_OF_YEAR).coerceAtLeast(1)
+            else -> now.get(Calendar.DAY_OF_MONTH).coerceAtLeast(1)
         }
-        tvInsight.text = "You spent $pct% on ${topCat.first.label} $periodName (${Format.taka(topCat.second)}). Tracking every entry helps spot where to save."
+        tvDailyAvg.text = Format.taka(total / daysInPeriod)
     }
 
     private fun filterExpensesForPeriod(period: Int): List<Transaction> {
@@ -187,12 +222,12 @@ class NotificationsFragment : Fragment() {
 
     private fun colorFor(category: Category): Int = when (category) {
         Category.FOOD -> R.color.lime
-        Category.TRANSPORT -> R.color.ink
+        Category.TRANSPORT -> R.color.sky
         Category.SHOPPING -> R.color.amber
-        Category.BILLS -> R.color.sky
+        Category.BILLS -> R.color.cat_violet
         Category.HEALTH -> R.color.income
-        Category.EDUCATION -> R.color.accent_text
+        Category.EDUCATION -> R.color.cat_teal
         Category.LEISURE -> R.color.expense
-        else -> R.color.text_muted
+        else -> R.color.text_secondary
     }
 }

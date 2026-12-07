@@ -34,4 +34,13 @@
     <color name="chip_income_bg">#1F4ADE80</color>
     <color name="chip_expense_bg">#1FFB7185</color>
     <color name="expense_red_light">#1FFB7185</color>
+
+    <!-- Popups, Snackbars, Banners & Notifications (Dark) -->
+    <color name="on_expense">#0A0B0E</color>
+    <color name="warn">#FBBF24</color>
+    <color name="warn_soft">#29F59E0B</color>
+    <color name="info">#38BDF8</color>
+    <color name="info_soft">#2938BDF8</color>
+    <color name="snackbar_bg">#1E2128</color>
+    <color name="snackbar_text">#F8FAFC</color>
 </resources>
