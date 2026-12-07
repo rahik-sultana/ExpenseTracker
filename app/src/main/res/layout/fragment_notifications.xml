@@ -198,11 +198,14 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/cardBudgetLeft"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"
                 android:layout_weight="1"
                 android:background="@drawable/bg_card_container"
+                android:clickable="true"
+                android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
                 android:paddingHorizontal="8dp"

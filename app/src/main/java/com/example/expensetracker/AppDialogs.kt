@@ -6,11 +6,13 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.text.InputType
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -300,6 +302,118 @@ object AppDialogs {
                 onRemovePhoto()
             }
         }
+        sheet.show()
+    }
+
+    fun showTransactionActionsSheet(
+        context: Context,
+        tx: Transaction,
+        onEdit: () -> Unit,
+        onChangeIcon: () -> Unit,
+        onDelete: () -> Unit
+    ) {
+        val sheet = BottomSheetDialog(context)
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_tx_actions_sheet, null)
+        sheet.setContentView(view)
+        (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+
+        val ivIcon = view.findViewById<ImageView>(R.id.ivSheetTxIcon)
+        SmartIconResolver.bindTransactionIcon(ivIcon, tx)
+        view.findViewById<TextView>(R.id.tvSheetTxTitle).text = tx.title.ifEmpty { tx.category.label }
+        view.findViewById<TextView>(R.id.tvSheetTxSubtitle).text =
+            "${Format.dayLabel(tx.timeMillis)}, ${Format.time(tx.timeMillis)}"
+        val tvAmt = view.findViewById<TextView>(R.id.tvSheetTxAmount)
+        tvAmt.text = Format.signedTaka(tx)
+        tvAmt.setTextColor(
+            ContextCompat.getColor(context, if (tx.isIncome) R.color.income else R.color.expense)
+        )
+
+        view.findViewById<View>(R.id.optTxEdit).setOnClickListener {
+            sheet.dismiss()
+            onEdit()
+        }
+        view.findViewById<View>(R.id.optTxChangeIcon).setOnClickListener {
+            sheet.dismiss()
+            onChangeIcon()
+        }
+        view.findViewById<View>(R.id.optTxDelete).setOnClickListener {
+            sheet.dismiss()
+            onDelete()
+        }
+        sheet.show()
+    }
+
+    fun showIconPickerSheet(
+        context: Context,
+        onSelectIconKey: (String) -> Unit
+    ) {
+        val sheet = BottomSheetDialog(context)
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_icon_picker_sheet, null)
+        sheet.setContentView(view)
+        (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+
+        val grid = view.findViewById<GridLayout>(R.id.gridIconChoices)
+        val density = context.resources.displayMetrics.density
+
+        SmartIconResolver.ICON_CHOICES.forEach { choice ->
+            val tile = LinearLayout(context).apply {
+                layoutParams = GridLayout.LayoutParams().apply {
+                    width = 0
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(
+                        (4 * density).toInt(),
+                        (4 * density).toInt(),
+                        (4 * density).toInt(),
+                        (8 * density).toInt()
+                    )
+                }
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                setPadding(
+                    (6 * density).toInt(),
+                    (10 * density).toInt(),
+                    (6 * density).toInt(),
+                    (10 * density).toInt()
+                )
+                setBackgroundResource(R.drawable.bg_tag_unselected)
+                isClickable = true
+                isFocusable = true
+                setOnClickListener {
+                    sheet.dismiss()
+                    onSelectIconKey(choice.key)
+                }
+            }
+
+            val fgColor = ContextCompat.getColor(context, choice.colorRes)
+            val icon = ImageView(context).apply {
+                layoutParams = LinearLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt())
+                setImageResource(choice.iconRes)
+                setPadding((7 * density).toInt(), (7 * density).toInt(), (7 * density).toInt(), (7 * density).toInt())
+                setBackgroundResource(R.drawable.bg_icon_soft)
+                backgroundTintList = ColorStateList.valueOf(
+                    Color.argb(38, Color.red(fgColor), Color.green(fgColor), Color.blue(fgColor))
+                )
+                if (!choice.preserveOriginalColors) {
+                    ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(fgColor))
+                }
+            }
+
+            val label = TextView(context).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = (6 * density).toInt() }
+                text = choice.label
+                textSize = 11f
+                maxLines = 1
+                setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+            }
+
+            tile.addView(icon)
+            tile.addView(label)
+            grid.addView(tile)
+        }
+
         sheet.show()
     }
 }

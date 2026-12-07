@@ -23,6 +23,8 @@ class AddExpenseActivity : AppCompatActivity() {
     private var selectedType: String = "EXPENSE"
     private var selectedCategory: Category = Category.FOOD
     private val calendar: Calendar = Calendar.getInstance()
+    private var editTxId: Long = -1L
+    private var pendingCustomIconKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -73,8 +75,31 @@ class AddExpenseActivity : AppCompatActivity() {
 
         val etNote = findViewById<EditText>(R.id.etNote)
         val iconOther = findViewById<ImageView>(R.id.iconOther)
+        val btnPickCustomIcon = findViewById<ImageView>(R.id.btnPickCustomIcon)
+
+        fun applyCustomIconPreview(key: String?) {
+            val choice = SmartIconResolver.findChoice(key)
+            if (choice != null) {
+                btnPickCustomIcon.setImageResource(choice.iconRes)
+                if (choice.preserveOriginalColors) {
+                    btnPickCustomIcon.clearColorFilter()
+                } else {
+                    btnPickCustomIcon.setColorFilter(ContextCompat.getColor(this, choice.colorRes))
+                }
+            } else {
+                btnPickCustomIcon.setImageResource(R.drawable.ic_cat_other)
+                btnPickCustomIcon.setColorFilter(ContextCompat.getColor(this, R.color.accent_text))
+            }
+        }
 
         fun updateOtherLiveIcon(noteText: String) {
+            val customChoice = SmartIconResolver.findChoice(pendingCustomIconKey)
+            if (customChoice != null) {
+                iconOther.setImageResource(customChoice.iconRes)
+                if (customChoice.preserveOriginalColors) iconOther.clearColorFilter()
+                else iconOther.setColorFilter(ContextCompat.getColor(this, customChoice.colorRes))
+                return
+            }
             val match = SmartIconResolver.matchLocal(noteText, Category.OTHER)
             if (match != null) {
                 iconOther.setImageResource(match.iconRes)
@@ -126,6 +151,14 @@ class AddExpenseActivity : AppCompatActivity() {
             }
         })
 
+        btnPickCustomIcon.setOnClickListener {
+            AppDialogs.showIconPickerSheet(this) { key ->
+                pendingCustomIconKey = key
+                applyCustomIconPreview(key)
+                updateOtherLiveIcon(etNote.text.toString())
+            }
+        }
+
         // Date Picker
         val tvSelectedDate = findViewById<TextView>(R.id.tvSelectedDate)
         val dateFormat = SimpleDateFormat("d MMM yyyy", Locale.getDefault())
@@ -146,9 +179,33 @@ class AddExpenseActivity : AppCompatActivity() {
             ).show()
         }
 
-        // Save Button -> Persist to SQLite database
+        // Save / Update Button -> Persist to SQLite database
         val etBigAmount = findViewById<EditText>(R.id.etBigAmount)
-        findViewById<MaterialButton>(R.id.btnSaveTransaction).setOnClickListener {
+        val btnSave = findViewById<MaterialButton>(R.id.btnSaveTransaction)
+        val tvTitle = findViewById<TextView>(R.id.tvAddTxTitle)
+
+        editTxId = intent.getLongExtra(EXTRA_EDIT_TX_ID, -1L)
+        if (editTxId > 0L) {
+            val existing = TransactionRepository.getById(this, editTxId)
+            if (existing != null) {
+                tvTitle.text = "Edit Transaction"
+                btnSave.text = "Update Transaction"
+                etBigAmount.setText(existing.amount.toString())
+                etNote.setText(existing.title)
+                updateTypeSelection(if (existing.isIncome) "INCOME" else "EXPENSE")
+                if (existing.category != Category.INCOME) {
+                    selectCategory(existing.category)
+                }
+                calendar.timeInMillis = existing.timeMillis
+                tvSelectedDate.text = dateFormat.format(calendar.time)
+                pendingCustomIconKey = SmartIconResolver.getCustomIconKey(this, editTxId)
+                applyCustomIconPreview(pendingCustomIconKey)
+            } else {
+                editTxId = -1L
+            }
+        }
+
+        btnSave.setOnClickListener {
             val amount = etBigAmount.text.toString().trim().toLongOrNull()
             if (amount == null || amount <= 0) {
                 etBigAmount.error = "Please enter a valid amount"
@@ -165,22 +222,40 @@ class AddExpenseActivity : AppCompatActivity() {
                 else -> categoryToSave.label
             }
 
-            TransactionRepository.add(
-                context = this,
-                title = title,
-                category = categoryToSave,
-                amount = amount,
-                isIncome = isIncome,
-                timeMillis = calendar.timeInMillis
-            )
-
-            NotificationHelper.checkAndNotifyBudget(this)
-            Toast.makeText(this, "Saved ${Format.taka(amount)}", Toast.LENGTH_SHORT).show()
+            if (editTxId > 0L) {
+                TransactionRepository.update(
+                    context = this,
+                    id = editTxId,
+                    title = title,
+                    category = categoryToSave,
+                    amount = amount,
+                    isIncome = isIncome,
+                    timeMillis = calendar.timeInMillis
+                )
+                SmartIconResolver.setCustomIconKey(this, editTxId, pendingCustomIconKey)
+                NotificationHelper.checkAndNotifyBudget(this)
+                Toast.makeText(this, "Updated ${Format.taka(amount)}", Toast.LENGTH_SHORT).show()
+            } else {
+                val newId = TransactionRepository.add(
+                    context = this,
+                    title = title,
+                    category = categoryToSave,
+                    amount = amount,
+                    isIncome = isIncome,
+                    timeMillis = calendar.timeInMillis
+                )
+                if (newId > 0L && pendingCustomIconKey != null) {
+                    SmartIconResolver.setCustomIconKey(this, newId, pendingCustomIconKey)
+                }
+                NotificationHelper.checkAndNotifyBudget(this)
+                Toast.makeText(this, "Saved ${Format.taka(amount)}", Toast.LENGTH_SHORT).show()
+            }
             finish()
         }
     }
 
     companion object {
         const val EXTRA_INITIAL_TYPE = "extra_initial_type"
+        const val EXTRA_EDIT_TX_ID = "extra_edit_tx_id"
     }
 }

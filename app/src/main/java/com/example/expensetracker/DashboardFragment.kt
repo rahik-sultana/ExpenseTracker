@@ -39,10 +39,61 @@ class DashboardFragment : Fragment() {
         bindThemeToggle(view)
         bindQuickActions(view)
 
-        recentAdapter = TransactionAdapter(showDay = true)
+        recentAdapter = TransactionAdapter(
+            showDay = true,
+            onClick = { tx -> showTransactionActions(view, tx) },
+            onLongClick = { tx -> confirmDeleteRecent(view, tx) }
+        )
         val list = view.findViewById<RecyclerView>(R.id.rvRecent)
         list.layoutManager = LinearLayoutManager(requireContext())
         list.adapter = recentAdapter
+    }
+
+    private fun showTransactionActions(rootView: View, tx: Transaction) {
+        AppDialogs.showTransactionActionsSheet(
+            context = requireContext(),
+            tx = tx,
+            onEdit = {
+                startActivity(
+                    Intent(requireContext(), AddExpenseActivity::class.java)
+                        .putExtra(AddExpenseActivity.EXTRA_EDIT_TX_ID, tx.id)
+                )
+            },
+            onChangeIcon = {
+                AppDialogs.showIconPickerSheet(requireContext()) { key ->
+                    SmartIconResolver.setCustomIconKey(requireContext(), tx.id, key)
+                    refreshData(rootView)
+                    recentAdapter.notifyDataSetChanged()
+                    AppFeedback.show(requireActivity(), "Icon updated", AppFeedback.Tone.SUCCESS)
+                }
+            },
+            onDelete = { confirmDeleteRecent(rootView, tx) }
+        )
+    }
+
+    private fun confirmDeleteRecent(rootView: View, tx: Transaction) {
+        AppDialogs.showDeleteTransactionDialog(requireContext(), tx) {
+            TransactionRepository.delete(requireContext(), tx.id)
+            refreshData(rootView)
+            AppFeedback.show(
+                activity = requireActivity(),
+                message = "Transaction deleted",
+                tone = AppFeedback.Tone.NORMAL,
+                actionLabel = "UNDO",
+                onAction = {
+                    TransactionRepository.add(
+                        context = requireContext(),
+                        title = tx.title,
+                        category = tx.category,
+                        amount = tx.amount,
+                        isIncome = tx.isIncome,
+                        timeMillis = tx.timeMillis
+                    )
+                    refreshData(rootView)
+                    AppFeedback.show(requireActivity(), "Restored", AppFeedback.Tone.SUCCESS)
+                }
+            )
+        }
     }
 
     override fun onResume() {

@@ -40,6 +40,20 @@ class NotificationsFragment : Fragment() {
                 renderPeriod(view)
             }
         }
+
+        view.findViewById<View>(R.id.cardBudgetLeft).setOnClickListener {
+            val current = UserManager.getMonthlyBudget(requireContext())
+            AppDialogs.showBudgetDialog(requireContext(), current) { newBudget ->
+                UserManager.saveMonthlyBudget(requireContext(), newBudget)
+                CloudSyncManager.saveProfile(UserManager.getUserName(requireContext()), newBudget)
+                renderPeriod(view)
+                AppFeedback.show(
+                    requireActivity(),
+                    "Budget set to ${Format.taka(newBudget)}",
+                    AppFeedback.Tone.SUCCESS
+                )
+            }
+        }
     }
 
     override fun onResume() {

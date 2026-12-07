@@ -27,11 +27,56 @@ import java.util.concurrent.Executors
  */
 object SmartIconResolver {
 
+    data class IconChoice(
+        val key: String,
+        val label: String,
+        @DrawableRes val iconRes: Int,
+        @ColorRes val colorRes: Int,
+        val preserveOriginalColors: Boolean = false
+    )
+
     data class LocalMatch(
         @DrawableRes val iconRes: Int,
         @ColorRes val colorRes: Int,
         val preserveOriginalColors: Boolean = false
     )
+
+    val ICON_CHOICES: List<IconChoice> = listOf(
+        IconChoice("rickshaw", "Rickshaw", R.drawable.ic_kw_rickshaw, R.color.sky),
+        IconChoice("coffee", "Coffee", R.drawable.ic_kw_coffee, R.color.amber),
+        IconChoice("wifi", "WiFi", R.drawable.ic_kw_wifi, R.color.cat_violet),
+        IconChoice("gift", "Gift", R.drawable.ic_kw_gift, R.color.expense),
+        IconChoice("home", "Rent", R.drawable.ic_kw_home, R.color.cat_violet),
+        IconChoice("phone", "Mobile", R.drawable.ic_kw_phone, R.color.cat_teal),
+        IconChoice("gym", "Gym", R.drawable.ic_kw_gym, R.color.income),
+        IconChoice("antigravity", "Antigravity", R.drawable.ic_app_logo, R.color.accent_text, true),
+        IconChoice("food", "Food", R.drawable.ic_cat_food, R.color.accent_text),
+        IconChoice("transport", "Transport", R.drawable.ic_cat_transport, R.color.sky),
+        IconChoice("shopping", "Shopping", R.drawable.ic_cat_shopping, R.color.amber),
+        IconChoice("bills", "Bills", R.drawable.ic_cat_bills, R.color.cat_violet),
+        IconChoice("leisure", "Leisure", R.drawable.ic_cat_leisure, R.color.expense),
+        IconChoice("education", "Education", R.drawable.ic_cat_education, R.color.cat_teal),
+        IconChoice("health", "Health", R.drawable.ic_cat_health, R.color.income),
+        IconChoice("other", "Other", R.drawable.ic_cat_other, R.color.text_secondary)
+    )
+
+    private const val PREF_ICON_OVERRIDES = "smart_icon_overrides"
+
+    fun setCustomIconKey(context: Context, txId: Long, iconKey: String?) {
+        val prefs = context.getSharedPreferences(PREF_ICON_OVERRIDES, Context.MODE_PRIVATE)
+        if (iconKey.isNullOrEmpty()) {
+            prefs.edit().remove("tx_$txId").apply()
+        } else {
+            prefs.edit().putString("tx_$txId", iconKey).apply()
+        }
+    }
+
+    fun getCustomIconKey(context: Context, txId: Long): String? {
+        return context.getSharedPreferences(PREF_ICON_OVERRIDES, Context.MODE_PRIVATE)
+            .getString("tx_$txId", null)
+    }
+
+    fun findChoice(key: String?): IconChoice? = ICON_CHOICES.firstOrNull { it.key == key }
 
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -106,6 +151,18 @@ object SmartIconResolver {
         val context = iconView.context
         val tagKey = "${tx.id}_${tx.title}"
         iconView.tag = tagKey
+
+        val customChoice = findChoice(getCustomIconKey(context, tx.id))
+        if (customChoice != null) {
+            applyVectorBadge(
+                iconView = iconView,
+                context = context,
+                iconRes = customChoice.iconRes,
+                colorRes = customChoice.colorRes,
+                preserveOriginalColors = customChoice.preserveOriginalColors
+            )
+            return
+        }
 
         val local = matchLocal(tx.title, tx.category)
         if (local != null) {
