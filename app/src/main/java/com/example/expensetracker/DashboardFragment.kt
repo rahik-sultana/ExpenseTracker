@@ -126,12 +126,13 @@ class DashboardFragment : Fragment() {
         return spannable
     }
 
-    // ---- Weekly spending bars (Mon–Sun of current week) -----------------------------------
+    // ---- Weekly spending bars (Sat–Fri of current week) -----------------------------------
 
     private fun buildWeekChart(view: View, all: List<Transaction>) {
+        val now = Calendar.getInstance()
+        val daysSinceSat = (now.get(Calendar.DAY_OF_WEEK) - Calendar.SATURDAY + 7) % 7
         val startOfWeek = Calendar.getInstance().apply {
-            firstDayOfWeek = Calendar.MONDAY
-            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            add(Calendar.DAY_OF_YEAR, -daysSinceSat)
             set(Calendar.HOUR_OF_DAY, 0)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
@@ -147,57 +148,96 @@ class DashboardFragment : Fragment() {
             values[dayIndex] += tx.amount
         }
 
-        val labels = arrayOf("M", "T", "W", "T", "F", "S", "S")
+        val labels = arrayOf("Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri")
         val totalWeek = values.sum()
-        val highest = if (totalWeek > 0) values.indices.maxByOrNull { values[it] } ?: -1 else -1
         val maxValue = (values.maxOrNull() ?: 0L).coerceAtLeast(1L).toFloat()
 
-        view.findViewById<TextView>(R.id.tvWeekTotal).text = Format.taka(totalWeek)
-
+        val tvWeekTotal = view.findViewById<TextView>(R.id.tvWeekTotal)
         val bars = view.findViewById<LinearLayout>(R.id.weekBars)
         val days = view.findViewById<LinearLayout>(R.id.weekDays)
         val density = resources.displayMetrics.density
         val maxHeight = 96 * density
-        val minBarHeight = (8 * density).toInt()
-        val barGap = (6 * density).toInt()
-        bars.removeAllViews()
-        days.removeAllViews()
+        val minBarHeight = (7 * density).toInt()
+        val barGap = (5 * density).toInt()
+        var selectedBarIndex: Int? = daysSinceSat
 
-        values.forEachIndexed { index, value ->
-            val isHighest = index == highest
-
-            val column = LinearLayout(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-                gravity = Gravity.BOTTOM
+        fun updateHeader() {
+            val sel = selectedBarIndex
+            if (sel != null) {
+                tvWeekTotal.text = "${labels[sel]} · ${Format.taka(values[sel])}"
+                tvWeekTotal.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent_text))
+            } else {
+                tvWeekTotal.text = "Week · ${Format.taka(totalWeek)}"
+                tvWeekTotal.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
             }
-            val barHeight = if (value == 0L) minBarHeight
-            else (maxHeight * value / maxValue).toInt().coerceAtLeast(minBarHeight)
-
-            val bar = View(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight).apply {
-                    marginStart = barGap
-                    marginEnd = barGap
-                }
-                setBackgroundResource(if (isHighest) R.drawable.bg_bar_active else R.drawable.bg_bar_inactive)
-                contentDescription = "${labels[index]}: ${Format.taka(value)}"
-            }
-            column.addView(bar)
-            bars.addView(column)
-
-            days.addView(TextView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                gravity = Gravity.CENTER
-                text = labels[index]
-                textSize = 11f
-                setTextColor(
-                    ContextCompat.getColor(
-                        requireContext(),
-                        if (isHighest) R.color.text_primary else R.color.text_secondary
-                    )
-                )
-                if (isHighest) setTypeface(typeface, android.graphics.Typeface.BOLD)
-            })
         }
+
+        fun renderBars() {
+            updateHeader()
+            bars.removeAllViews()
+            days.removeAllViews()
+
+            values.forEachIndexed { index, value ->
+                val isSelected = index == selectedBarIndex
+                val isToday = index == daysSinceSat
+
+                val column = LinearLayout(requireContext()).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                    gravity = Gravity.BOTTOM
+                    isClickable = true
+                    isFocusable = true
+                    setOnClickListener {
+                        selectedBarIndex = if (selectedBarIndex == index) null else index
+                        renderBars()
+                    }
+                }
+                val barHeight = if (value == 0L) minBarHeight
+                else (maxHeight * value / maxValue).toInt().coerceAtLeast((16 * density).toInt())
+
+                val ratio = if (value > 0L) value / maxValue else 0f
+                val barDrawable = when {
+                    value == 0L -> R.drawable.bg_bar_inactive
+                    ratio > 0.75f -> R.drawable.bg_bar_high
+                    ratio >= 0.40f -> R.drawable.bg_bar_medium
+                    else -> R.drawable.bg_bar_active
+                }
+
+                val bar = View(requireContext()).apply {
+                    layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight).apply {
+                        marginStart = barGap
+                        marginEnd = barGap
+                    }
+                    setBackgroundResource(barDrawable)
+                    alpha = if (selectedBarIndex == null || isSelected) 1f else 0.65f
+                    contentDescription = "${labels[index]}: ${Format.taka(value)}"
+                }
+                column.addView(bar)
+                bars.addView(column)
+
+                days.addView(TextView(requireContext()).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginStart = (2 * density).toInt()
+                        marginEnd = (2 * density).toInt()
+                    }
+                    gravity = Gravity.CENTER
+                    text = labels[index]
+                    textSize = 10.5f
+                    setPadding(0, (3 * density).toInt(), 0, (3 * density).toInt())
+                    if (isSelected) {
+                        setBackgroundResource(R.drawable.bg_tab_inactive)
+                        setTextColor(ContextCompat.getColor(requireContext(), R.color.accent_text))
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    } else if (isToday) {
+                        setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary))
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                    } else {
+                        setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
+                    }
+                })
+            }
+        }
+
+        renderBars()
     }
 
     // ---- Quick actions --------------------------------------------------------------------

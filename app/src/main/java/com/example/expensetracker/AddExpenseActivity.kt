@@ -76,12 +76,27 @@ class AddExpenseActivity : AppCompatActivity() {
             categories.forEach { (tile, icon, textPair) ->
                 val (label, cat) = textPair
                 val isSelected = cat == category
+                val catColor = ContextCompat.getColor(
+                    this,
+                    when (cat) {
+                        Category.FOOD -> R.color.accent_text
+                        Category.TRANSPORT -> R.color.sky
+                        Category.SHOPPING -> R.color.amber
+                        Category.BILLS -> R.color.cat_violet
+                        Category.HEALTH, Category.INCOME -> R.color.income
+                        Category.EDUCATION -> R.color.cat_teal
+                        Category.LEISURE -> R.color.expense
+                        Category.OTHER -> R.color.text_secondary
+                    }
+                )
                 tile.setBackgroundResource(if (isSelected) R.drawable.bg_tag_selected else R.drawable.bg_tag_unselected)
-                icon.setColorFilter(if (isSelected) activeColor else inactiveColor)
+                icon.setColorFilter(catColor)
+                icon.alpha = if (isSelected) 1f else 0.78f
                 label.setTextColor(if (isSelected) activeColor else inactiveColor)
             }
         }
         categories.forEach { (tile, _, textPair) -> tile.setOnClickListener { selectCategory(textPair.second) } }
+        selectCategory(selectedCategory)
 
         // Date Picker
         val tvSelectedDate = findViewById<TextView>(R.id.tvSelectedDate)
