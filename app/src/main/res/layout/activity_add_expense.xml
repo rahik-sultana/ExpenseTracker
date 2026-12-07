@@ -132,6 +132,7 @@
 
         <!-- Category 4x2 Grid -->
         <TextView
+            android:id="@+id/tvCategorySectionLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginBottom="10dp"

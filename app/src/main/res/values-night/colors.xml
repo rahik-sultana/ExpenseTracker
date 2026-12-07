@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- DARK overrides. Brand colors (lime, obsidian...) live only in values/colors.xml.
-         Legacy aliases are inherited from values/colors.xml and resolve to these values. -->
+    <!-- DARK overrides. -->
+    <color name="amber">#F59E0B</color>
+    <color name="sky">#38BDF8</color>
+    <color name="cat_violet">#A78BFA</color>
+    <color name="cat_teal">#2DD4BF</color>
+
     <color name="bg_screen">#0A0B0E</color>
     <color name="bg_card">#14161B</color>
     <color name="bg_chip">#1E2128</color>
@@ -24,6 +28,18 @@
     <color name="hero_start">#191E18</color>
     <color name="hero_end">#111411</color>
     <color name="hero_border">#4DA3E635</color>
+    <color name="hero_chip_bg">#14FFFFFF</color>
+    <color name="hero_income">#4ADE80</color>
+    <color name="hero_expense">#FB7185</color>
+    <color name="hero_text">#FFFFFFFF</color>
+    <color name="hero_currency">#A3E635</color>
+
+    <color name="avatar_bg">#121316</color>
+    <color name="avatar_text">#A3E635</color>
+
+    <color name="nav_bar">#14161B</color>
+    <color name="nav_bar_stroke">#1AFFFFFF</color>
+    <color name="nav_icon_inactive">#94A3B8</color>
 
     <color name="tile_bg">#14161B</color>
 

@@ -27,7 +27,12 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.ImageViewCompat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Shared styled dialogs and bottom sheets matching the Obsidian & Lime design system.
@@ -236,6 +241,7 @@ object AppDialogs {
     fun showBudgetDialog(
         context: Context,
         currentBudget: Long,
+        subtitle: String? = null,
         onSave: (Long) -> Unit
     ) {
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_input, null)
@@ -243,6 +249,9 @@ object AppDialogs {
 
         val ivBadge = view.findViewById<ImageView>(R.id.ivInputBadge)
         styleBadge(context, ivBadge, R.drawable.ic_quick_budget, R.color.accent_text, R.color.lime_soft)
+        if (!subtitle.isNullOrBlank()) {
+            view.findViewById<TextView>(R.id.tvInputSubtitle).text = subtitle
+        }
 
         val etInput = view.findViewById<EditText>(R.id.etDialogInput)
         val btnCancel = view.findViewById<TextView>(R.id.btnInputCancel)
@@ -524,6 +533,64 @@ object AppDialogs {
         sheet.setOnDismissListener {
             pendingRunnable?.let { handler.removeCallbacks(it) }
         }
+        sheet.show()
+    }
+
+    fun showDayTransactionsSheet(
+        context: Context,
+        dayStartMillis: Long,
+        shortDayLabel: String,
+        transactions: List<Transaction>,
+        onTxClick: (Transaction) -> Unit,
+        onAddForDay: () -> Unit
+    ) {
+        val view = LayoutInflater.from(context).inflate(R.layout.dialog_day_tx_sheet, null)
+        val sheet = createEdgeToEdgeSheet(context, view)
+
+        val dayName = SimpleDateFormat("EEEE", Locale.getDefault()).format(Date(dayStartMillis))
+        val dateText = SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(dayStartMillis))
+        val spent = transactions.filter { !it.isIncome }.sumOf { it.amount }
+
+        view.findViewById<TextView>(R.id.tvDaySheetTitle).text = dayName
+        view.findViewById<TextView>(R.id.tvDaySheetDate).text = dateText
+
+        val tvTotal = view.findViewById<TextView>(R.id.tvDaySheetTotal)
+        if (spent > 0L) {
+            tvTotal.text = "Spent ${Format.taka(spent)}"
+            tvTotal.setTextColor(ContextCompat.getColor(context, R.color.expense))
+        } else {
+            tvTotal.text = Format.taka(0)
+            tvTotal.setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
+        }
+
+        val rv = view.findViewById<RecyclerView>(R.id.rvDaySheetTransactions)
+        val tvEmpty = view.findViewById<TextView>(R.id.tvDaySheetEmpty)
+        if (transactions.isEmpty()) {
+            rv.visibility = View.GONE
+            tvEmpty.visibility = View.VISIBLE
+            tvEmpty.text = "No transactions on $dayName."
+        } else {
+            rv.visibility = View.VISIBLE
+            tvEmpty.visibility = View.GONE
+            val dayAdapter = TransactionAdapter(
+                showDay = false,
+                onClick = { tx ->
+                    sheet.dismiss()
+                    onTxClick(tx)
+                }
+            )
+            rv.layoutManager = LinearLayoutManager(context)
+            rv.adapter = dayAdapter
+            dayAdapter.submitList(transactions.map { TransactionListItem.Row(it) })
+        }
+
+        val btnAdd = view.findViewById<TextView>(R.id.btnDaySheetAdd)
+        btnAdd.text = "Add for $shortDayLabel"
+        btnAdd.setOnClickListener {
+            sheet.dismiss()
+            onAddForDay()
+        }
+
         sheet.show()
     }
 }

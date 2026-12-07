@@ -38,6 +38,7 @@ class DashboardFragment : Fragment() {
         bindGreeting(view)
         bindThemeToggle(view)
         bindQuickActions(view)
+        applyPremiumShadows(view)
 
         recentAdapter = TransactionAdapter(
             showDay = true,
@@ -171,7 +172,7 @@ class DashboardFragment : Fragment() {
         if (idx < 0) return text
         val spannable = SpannableString(text)
         spannable.setSpan(
-            ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lime)),
+            ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.hero_currency)),
             idx, idx + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
         )
         return spannable
@@ -238,8 +239,25 @@ class DashboardFragment : Fragment() {
                     isClickable = true
                     isFocusable = true
                     setOnClickListener {
-                        selectedBarIndex = if (selectedBarIndex == index) null else index
+                        selectedBarIndex = index
                         renderBars()
+                        val dayStart = weekStartMs + index * dayMs
+                        val dayEnd = dayStart + dayMs
+                        val dayTx = all.filter { it.timeMillis in dayStart until dayEnd }
+                        AppDialogs.showDayTransactionsSheet(
+                            context = requireContext(),
+                            dayStartMillis = dayStart,
+                            shortDayLabel = labels[index],
+                            transactions = dayTx,
+                            onTxClick = { tx -> showTransactionActions(view, tx) },
+                            onAddForDay = {
+                                val targetNoon = dayStart + 12L * 60 * 60 * 1000
+                                startActivity(
+                                    Intent(requireContext(), AddExpenseActivity::class.java)
+                                        .putExtra(AddExpenseActivity.EXTRA_INITIAL_DATE_MILLIS, targetNoon)
+                                )
+                            }
+                        )
                     }
                 }
                 val barHeight = if (value == 0L) minBarHeight
@@ -316,29 +334,22 @@ class DashboardFragment : Fragment() {
             val budget = UserManager.getMonthlyBudget(requireContext())
             val spent = currentMonthExpenses()
             val pct = if (budget > 0) ((spent * 100) / budget).toInt() else 0
-            val tone = if (pct >= 80) MainActivity.BannerTone.WARN else MainActivity.BannerTone.INFO
-            (activity as? MainActivity)?.showBanner(
-                tone = tone,
-                title = "Monthly budget at $pct%",
-                message = "Spent ${Format.taka(spent)} of ${Format.taka(budget)}.",
-                progressPercent = pct.coerceIn(0, 100),
-                onClick = { (activity as? MainActivity)?.openTab(3) }
-            )
+            AppDialogs.showBudgetDialog(
+                context = requireContext(),
+                currentBudget = budget,
+                subtitle = "Spent ${Format.taka(spent)} of ${Format.taka(budget)} ($pct%)"
+            ) { newBudget ->
+                UserManager.saveMonthlyBudget(requireContext(), newBudget)
+                CloudSyncManager.saveProfile(UserManager.getUserName(requireContext()), newBudget)
+                AppFeedback.show(
+                    requireActivity(),
+                    "Budget set to ${Format.taka(newBudget)}",
+                    AppFeedback.Tone.SUCCESS
+                )
+            }
         }
         view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
-            val allExpenses = TransactionRepository.getAll(requireContext()).filter { !it.isIncome }
-            val top = allExpenses.groupBy { it.category }.maxByOrNull { it.value.sumOf { t -> t.amount } }
-            val msg = if (top == null) {
-                "Add expenses to unlock spending insights!"
-            } else {
-                val topAmt = top.value.sumOf { it.amount }
-                "Top category: ${top.key.label} (${Format.taka(topAmt)})."
-            }
-            (activity as? MainActivity)?.showBanner(
-                tone = MainActivity.BannerTone.INFO,
-                title = "Spending insight",
-                message = msg
-            )
+            (activity as? MainActivity)?.openTab(2)
         }
     }
 
@@ -352,6 +363,28 @@ class DashboardFragment : Fragment() {
                 !it.isIncome && c.get(Calendar.MONTH) == m && c.get(Calendar.YEAR) == y
             }
             .sumOf { it.amount }
+    }
+
+    private fun applyPremiumShadows(view: View) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.P) return
+        val isDark = UserManager.isDarkMode(requireContext())
+        val spot = if (isDark) android.graphics.Color.BLACK else android.graphics.Color.parseColor("#64748B")
+        val ambient = if (isDark) android.graphics.Color.BLACK else android.graphics.Color.parseColor("#94A3B8")
+
+        val targets = listOf(
+            R.id.cardHeroBalance,
+            R.id.cardThisWeek,
+            R.id.iconQuickAdd,
+            R.id.iconQuickHistory,
+            R.id.iconQuickBudget,
+            R.id.iconQuickAi
+        )
+        targets.forEach { id ->
+            view.findViewById<View>(id)?.let { v ->
+                v.outlineSpotShadowColor = spot
+                v.outlineAmbientShadowColor = ambient
+            }
+        }
     }
 
     private fun openHistory() {
