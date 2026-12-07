@@ -114,7 +114,10 @@ Development is progressing with modern UI/UX overhaul:
 - **Dynamic Transaction Categories (`AddExpenseActivity` & `Transaction.kt`):**
   - Expense/Transfer types display spending categories (`Food`, `Transport`, `Shopping`, `Bills`, `Leisure`, `Education`, `Health`, `Other`).
   - Income type dynamically switches the 4×2 category grid to income-specific categories (`Salary`, `Tuition`, `Loan Back`, `Freelance`, `Business`, `Bonus/Gift`, `Allowance`, `Other`).
-- **Dashboard Quick Budget Dialog (`DashboardFragment`):** Tapping the Dashboard **Budget** quick tile directly opens the styled `Monthly budget` dialog (`AppDialogs.showBudgetDialog`), saving changes to `UserManager` + Cloud Firestore, checking alert thresholds (`NotificationHelper.checkAndNotifyBudget`), showing a confirmation snackbar, and displaying the updated budget progress banner.
+- **Dashboard Quick Budget Dialog (`DashboardFragment`):** Tapping the Dashboard **Budget** quick tile directly opens the styled `Monthly budget` dialog (`AppDialogs.showBudgetDialog`) showing current spent vs. budget percentage, saving changes to `UserManager` + Cloud Firestore, checking alert thresholds (`NotificationHelper.checkAndNotifyBudget`), and displaying a confirmation snackbar.
+- **Merged `fix-ui` Enhancements:**
+  - **Weekly Chart & Day Sheet (`DashboardFragment`):** Sat–Fri 3-tier weekly spending bar chart with tap-to-inspect `DayTransactionsSheet` (`dialog_day_tx_sheet.xml`) and direct add-for-day support.
+  - **Edit Mode & Smart Icons (`AddExpenseActivity`, `SmartIconResolver`, `LucideVectorDrawable`):** Edit existing transactions (`EXTRA_EDIT_TX_ID`), offline keyword vector matching (27+ bundled icons), searchable online Lucide icon picker (`dialog_icon_picker_sheet.xml`), and Transaction Actions sheet (`dialog_tx_actions_sheet.xml`).
 
 ## 11. Golden Rule
 My confirmed requirements are the source of truth.
