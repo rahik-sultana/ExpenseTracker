@@ -1,13 +1,10 @@
 package com.example.expensetracker
 
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -60,21 +57,7 @@ class TransactionAdapter(
 
         fun bind(tx: Transaction, showDay: Boolean, onLongClick: ((Transaction) -> Unit)?) {
             val context = itemView.context
-            icon.setImageResource(tx.category.icon)
-            val colorRes = when (tx.category) {
-                Category.FOOD -> R.color.accent_text
-                Category.TRANSPORT -> R.color.sky
-                Category.SHOPPING -> R.color.amber
-                Category.BILLS -> R.color.cat_violet
-                Category.HEALTH, Category.INCOME -> R.color.income
-                Category.EDUCATION -> R.color.cat_teal
-                Category.LEISURE -> R.color.expense
-                Category.OTHER -> R.color.text_secondary
-            }
-            val fgColor = ContextCompat.getColor(context, colorRes)
-            val softBg = Color.argb(38, Color.red(fgColor), Color.green(fgColor), Color.blue(fgColor))
-            ImageViewCompat.setImageTintList(icon, ColorStateList.valueOf(fgColor))
-            icon.backgroundTintList = ColorStateList.valueOf(softBg)
+            SmartIconResolver.bindTransactionIcon(icon, tx)
             title.text = tx.title
             subtitle.text = if (showDay) {
                 "${Format.dayLabel(tx.timeMillis)}, ${Format.time(tx.timeMillis)}"

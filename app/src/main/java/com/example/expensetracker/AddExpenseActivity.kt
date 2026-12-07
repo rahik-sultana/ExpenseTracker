@@ -2,6 +2,8 @@ package com.example.expensetracker
 
 import android.app.DatePickerDialog
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.EditText
 import android.widget.ImageView
@@ -69,6 +71,24 @@ class AddExpenseActivity : AppCompatActivity() {
             Triple(findViewById<LinearLayout>(R.id.catOther), findViewById<ImageView>(R.id.iconOther), findViewById<TextView>(R.id.tvCatOther) to Category.OTHER)
         )
 
+        val etNote = findViewById<EditText>(R.id.etNote)
+        val iconOther = findViewById<ImageView>(R.id.iconOther)
+
+        fun updateOtherLiveIcon(noteText: String) {
+            val match = SmartIconResolver.matchLocal(noteText, Category.OTHER)
+            if (match != null) {
+                iconOther.setImageResource(match.iconRes)
+                if (match.preserveOriginalColors) {
+                    iconOther.clearColorFilter()
+                } else {
+                    iconOther.setColorFilter(ContextCompat.getColor(this, match.colorRes))
+                }
+            } else {
+                iconOther.setImageResource(Category.OTHER.icon)
+                iconOther.setColorFilter(ContextCompat.getColor(this, R.color.text_secondary))
+            }
+        }
+
         fun selectCategory(category: Category) {
             selectedCategory = category
             val activeColor = ContextCompat.getColor(this, R.color.text_primary)
@@ -76,27 +96,35 @@ class AddExpenseActivity : AppCompatActivity() {
             categories.forEach { (tile, icon, textPair) ->
                 val (label, cat) = textPair
                 val isSelected = cat == category
-                val catColor = ContextCompat.getColor(
-                    this,
-                    when (cat) {
-                        Category.FOOD -> R.color.accent_text
-                        Category.TRANSPORT -> R.color.sky
-                        Category.SHOPPING -> R.color.amber
-                        Category.BILLS -> R.color.cat_violet
-                        Category.HEALTH, Category.INCOME -> R.color.income
-                        Category.EDUCATION -> R.color.cat_teal
-                        Category.LEISURE -> R.color.expense
-                        Category.OTHER -> R.color.text_secondary
-                    }
-                )
                 tile.setBackgroundResource(if (isSelected) R.drawable.bg_tag_selected else R.drawable.bg_tag_unselected)
-                icon.setColorFilter(catColor)
+                if (cat == Category.OTHER) {
+                    updateOtherLiveIcon(etNote.text.toString())
+                } else {
+                    val catColor = ContextCompat.getColor(this, SmartIconResolver.categoryColorRes(cat))
+                    icon.setColorFilter(catColor)
+                }
                 icon.alpha = if (isSelected) 1f else 0.78f
                 label.setTextColor(if (isSelected) activeColor else inactiveColor)
+            }
+            if (category == Category.OTHER) {
+                etNote.hint = "What is this for? (e.g. Gift, WiFi, Gym)"
+                etNote.requestFocus()
+            } else {
+                etNote.hint = "Add a note (optional)"
             }
         }
         categories.forEach { (tile, _, textPair) -> tile.setOnClickListener { selectCategory(textPair.second) } }
         selectCategory(selectedCategory)
+
+        etNote.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (selectedCategory == Category.OTHER) {
+                    updateOtherLiveIcon(s?.toString().orEmpty())
+                }
+            }
+        })
 
         // Date Picker
         val tvSelectedDate = findViewById<TextView>(R.id.tvSelectedDate)
@@ -120,7 +148,6 @@ class AddExpenseActivity : AppCompatActivity() {
 
         // Save Button -> Persist to SQLite database
         val etBigAmount = findViewById<EditText>(R.id.etBigAmount)
-        val etNote = findViewById<EditText>(R.id.etNote)
         findViewById<MaterialButton>(R.id.btnSaveTransaction).setOnClickListener {
             val amount = etBigAmount.text.toString().trim().toLongOrNull()
             if (amount == null || amount <= 0) {
