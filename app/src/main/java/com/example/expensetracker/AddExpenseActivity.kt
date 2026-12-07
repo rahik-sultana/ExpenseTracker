@@ -30,6 +30,52 @@ class AddExpenseActivity : AppCompatActivity() {
 
         findViewById<ImageView>(R.id.btnClose).setOnClickListener { finish() }
 
+        // Category 4x2 Grid (reused dynamically for Expense/Transfer vs Income)
+        val categoryTiles = listOf(
+            Triple(findViewById<LinearLayout>(R.id.catFood), findViewById<ImageView>(R.id.iconFood), findViewById<TextView>(R.id.tvCatFood)),
+            Triple(findViewById<LinearLayout>(R.id.catTransport), findViewById<ImageView>(R.id.iconTransport), findViewById<TextView>(R.id.tvCatTransport)),
+            Triple(findViewById<LinearLayout>(R.id.catShopping), findViewById<ImageView>(R.id.iconShopping), findViewById<TextView>(R.id.tvCatShopping)),
+            Triple(findViewById<LinearLayout>(R.id.catBills), findViewById<ImageView>(R.id.iconBills), findViewById<TextView>(R.id.tvCatBills)),
+            Triple(findViewById<LinearLayout>(R.id.catLeisure), findViewById<ImageView>(R.id.iconLeisure), findViewById<TextView>(R.id.tvCatLeisure)),
+            Triple(findViewById<LinearLayout>(R.id.catEducation), findViewById<ImageView>(R.id.iconEducation), findViewById<TextView>(R.id.tvCatEducation)),
+            Triple(findViewById<LinearLayout>(R.id.catHealth), findViewById<ImageView>(R.id.iconHealth), findViewById<TextView>(R.id.tvCatHealth)),
+            Triple(findViewById<LinearLayout>(R.id.catOther), findViewById<ImageView>(R.id.iconOther), findViewById<TextView>(R.id.tvCatOther))
+        )
+
+        val expenseCategories = listOf(
+            Category.FOOD, Category.TRANSPORT, Category.SHOPPING, Category.BILLS,
+            Category.LEISURE, Category.EDUCATION, Category.HEALTH, Category.OTHER
+        )
+        val incomeCategories = listOf(
+            Category.SALARY, Category.TUITION, Category.LOAN_RETURN, Category.FREELANCE,
+            Category.BUSINESS, Category.BONUS, Category.ALLOWANCE, Category.OTHER
+        )
+        var displayedCategories = expenseCategories
+
+        fun selectCategory(category: Category) {
+            selectedCategory = category
+            val activeColor = ContextCompat.getColor(this, R.color.text_primary)
+            val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
+            categoryTiles.forEachIndexed { index, (tile, icon, label) ->
+                val isSelected = displayedCategories[index] == category
+                tile.setBackgroundResource(if (isSelected) R.drawable.bg_tag_selected else R.drawable.bg_tag_unselected)
+                icon.setColorFilter(if (isSelected) activeColor else inactiveColor)
+                label.setTextColor(if (isSelected) activeColor else inactiveColor)
+            }
+        }
+
+        fun bindCategoryGrid(type: String) {
+            displayedCategories = if (type == "INCOME") incomeCategories else expenseCategories
+            categoryTiles.forEachIndexed { index, (tile, icon, label) ->
+                val category = displayedCategories[index]
+                icon.setImageResource(category.icon)
+                label.text = category.label
+                tile.setOnClickListener { selectCategory(category) }
+            }
+            val nextSelected = if (selectedCategory in displayedCategories) selectedCategory else displayedCategories.first()
+            selectCategory(nextSelected)
+        }
+
         // Segmented Type Toggle
         val toggleExpense = findViewById<TextView>(R.id.toggleExpense)
         val toggleIncome = findViewById<TextView>(R.id.toggleIncome)
@@ -49,39 +95,15 @@ class AddExpenseActivity : AppCompatActivity() {
                 tab.elevation = if (isSelected) 4f else 0f
                 tab.setTextColor(if (isSelected) primaryColor else secondaryColor)
             }
+            bindCategoryGrid(type)
         }
         typeTabs.forEach { (tab, tabType) -> tab.setOnClickListener { updateTypeSelection(tabType) } }
+        bindCategoryGrid(selectedType)
         intent.getStringExtra(EXTRA_INITIAL_TYPE)?.let { initial ->
             if (initial == "INCOME" || initial == "EXPENSE" || initial == "TRANSFER") {
                 updateTypeSelection(initial)
             }
         }
-
-        // Category 4x2 Grid
-        val categories = listOf(
-            Triple(findViewById<LinearLayout>(R.id.catFood), findViewById<ImageView>(R.id.iconFood), findViewById<TextView>(R.id.tvCatFood) to Category.FOOD),
-            Triple(findViewById<LinearLayout>(R.id.catTransport), findViewById<ImageView>(R.id.iconTransport), findViewById<TextView>(R.id.tvCatTransport) to Category.TRANSPORT),
-            Triple(findViewById<LinearLayout>(R.id.catShopping), findViewById<ImageView>(R.id.iconShopping), findViewById<TextView>(R.id.tvCatShopping) to Category.SHOPPING),
-            Triple(findViewById<LinearLayout>(R.id.catBills), findViewById<ImageView>(R.id.iconBills), findViewById<TextView>(R.id.tvCatBills) to Category.BILLS),
-            Triple(findViewById<LinearLayout>(R.id.catLeisure), findViewById<ImageView>(R.id.iconLeisure), findViewById<TextView>(R.id.tvCatLeisure) to Category.LEISURE),
-            Triple(findViewById<LinearLayout>(R.id.catEducation), findViewById<ImageView>(R.id.iconEducation), findViewById<TextView>(R.id.tvCatEducation) to Category.EDUCATION),
-            Triple(findViewById<LinearLayout>(R.id.catHealth), findViewById<ImageView>(R.id.iconHealth), findViewById<TextView>(R.id.tvCatHealth) to Category.HEALTH),
-            Triple(findViewById<LinearLayout>(R.id.catOther), findViewById<ImageView>(R.id.iconOther), findViewById<TextView>(R.id.tvCatOther) to Category.OTHER)
-        )
-
-        fun selectCategory(category: Category) {
-            selectedCategory = category
-            val activeColor = ContextCompat.getColor(this, R.color.text_primary)
-            val inactiveColor = ContextCompat.getColor(this, R.color.text_secondary)
-            categories.forEach { (tile, icon, textPair) ->
-                val (label, cat) = textPair
-                val isSelected = cat == category
-                tile.setBackgroundResource(if (isSelected) R.drawable.bg_tag_selected else R.drawable.bg_tag_unselected)
-                icon.setColorFilter(if (isSelected) activeColor else inactiveColor)
-                label.setTextColor(if (isSelected) activeColor else inactiveColor)
-            }
-        }
-        categories.forEach { (tile, _, textPair) -> tile.setOnClickListener { selectCategory(textPair.second) } }
 
         // Date Picker
         val tvSelectedDate = findViewById<TextView>(R.id.tvSelectedDate)
@@ -115,7 +137,7 @@ class AddExpenseActivity : AppCompatActivity() {
             }
 
             val isIncome = selectedType == "INCOME"
-            val categoryToSave = if (isIncome && selectedCategory == Category.FOOD) Category.INCOME else selectedCategory
+            val categoryToSave = selectedCategory
             val note = etNote.text.toString().trim()
             val title = when {
                 note.isNotEmpty() -> note

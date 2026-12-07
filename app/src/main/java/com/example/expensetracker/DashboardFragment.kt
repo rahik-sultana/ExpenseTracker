@@ -222,17 +222,26 @@ class DashboardFragment : Fragment() {
         view.findViewById<View>(R.id.tvSeeAllRecent).setOnClickListener { openHistory() }
 
         view.findViewById<View>(R.id.btnQuickBudget).setOnClickListener {
-            val budget = UserManager.getMonthlyBudget(requireContext())
-            val spent = currentMonthExpenses()
-            val pct = if (budget > 0) ((spent * 100) / budget).toInt() else 0
-            val tone = if (pct >= 80) MainActivity.BannerTone.WARN else MainActivity.BannerTone.INFO
-            (activity as? MainActivity)?.showBanner(
-                tone = tone,
-                title = "Monthly budget at $pct%",
-                message = "Spent ${Format.taka(spent)} of ${Format.taka(budget)}.",
-                progressPercent = pct.coerceIn(0, 100),
-                onClick = { (activity as? MainActivity)?.openTab(3) }
-            )
+            val currentBudget = UserManager.getMonthlyBudget(requireContext())
+            AppDialogs.showBudgetDialog(requireContext(), currentBudget) { newBudget ->
+                UserManager.saveMonthlyBudget(requireContext(), newBudget)
+                CloudSyncManager.saveProfile(UserManager.getUserName(requireContext()), newBudget)
+                NotificationHelper.checkAndNotifyBudget(requireContext())
+                AppFeedback.show(
+                    requireActivity(),
+                    "Budget set to ${Format.taka(newBudget)}",
+                    AppFeedback.Tone.SUCCESS
+                )
+                val spent = currentMonthExpenses()
+                val pct = if (newBudget > 0) ((spent * 100) / newBudget).toInt() else 0
+                val tone = if (pct >= 80) MainActivity.BannerTone.WARN else MainActivity.BannerTone.INFO
+                (activity as? MainActivity)?.showBanner(
+                    tone = tone,
+                    title = "Monthly budget at $pct%",
+                    message = "Spent ${Format.taka(spent)} of ${Format.taka(newBudget)}.",
+                    progressPercent = pct.coerceIn(0, 100)
+                )
+            }
         }
         view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
             val allExpenses = TransactionRepository.getAll(requireContext()).filter { !it.isIncome }
