@@ -441,7 +441,7 @@
                 android:contentDescription="Choose Icon"
                 android:focusable="true"
                 android:padding="14dp"
-                android:src="@drawable/ic_cat_other"
+                android:src="@drawable/ic_search"
                 app:tint="@color/accent_text" />
         </LinearLayout>
 

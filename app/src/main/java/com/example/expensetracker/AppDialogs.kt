@@ -5,7 +5,11 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +23,9 @@ import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.ImageViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
@@ -38,6 +45,43 @@ object AppDialogs {
             )
         }
         return dialog
+    }
+
+    private fun createEdgeToEdgeSheet(context: Context, contentView: View): BottomSheetDialog {
+        val sheet = BottomSheetDialog(context, R.style.Theme_ExpenseTracker_BottomSheet)
+        sheet.setContentView(contentView)
+        sheet.window?.let { window ->
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.decorView.setPadding(0, 0, 0, 0)
+            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            window.navigationBarColor = Color.TRANSPARENT
+            window.statusBarColor = Color.TRANSPARENT
+        }
+        sheet.behavior.maxWidth = ViewGroup.LayoutParams.MATCH_PARENT
+        sheet.setOnShowListener {
+            sheet.window?.decorView?.setPadding(0, 0, 0, 0)
+            sheet.findViewById<View>(com.google.android.material.R.id.container)?.fitsSystemWindows = false
+            sheet.findViewById<View>(com.google.android.material.R.id.coordinator)?.fitsSystemWindows = false
+            sheet.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { container ->
+                container.setBackgroundColor(Color.TRANSPARENT)
+                container.backgroundTintList = null
+                (container.layoutParams as? ViewGroup.MarginLayoutParams)?.apply {
+                    width = ViewGroup.LayoutParams.MATCH_PARENT
+                    setMargins(0, 0, 0, 0)
+                    container.layoutParams = this
+                }
+            }
+            sheet.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+            sheet.behavior.skipCollapsed = true
+        }
+        val baseBottom = contentView.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(contentView) { v, insets ->
+            val navBottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight, baseBottom + maxOf(navBottom, imeBottom))
+            insets
+        }
+        return sheet
     }
 
     private fun styleBadge(
@@ -279,11 +323,8 @@ object AppDialogs {
         onChooseGallery: () -> Unit,
         onRemovePhoto: () -> Unit
     ) {
-        val sheet = BottomSheetDialog(context)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_photo_sheet, null)
-        sheet.setContentView(view)
-
-        (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+        val sheet = createEdgeToEdgeSheet(context, view)
 
         view.findViewById<View>(R.id.optTakePhoto).setOnClickListener {
             sheet.dismiss()
@@ -312,10 +353,8 @@ object AppDialogs {
         onChangeIcon: () -> Unit,
         onDelete: () -> Unit
     ) {
-        val sheet = BottomSheetDialog(context)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_tx_actions_sheet, null)
-        sheet.setContentView(view)
-        (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+        val sheet = createEdgeToEdgeSheet(context, view)
 
         val ivIcon = view.findViewById<ImageView>(R.id.ivSheetTxIcon)
         SmartIconResolver.bindTransactionIcon(ivIcon, tx)
@@ -347,15 +386,22 @@ object AppDialogs {
         context: Context,
         onSelectIconKey: (String) -> Unit
     ) {
-        val sheet = BottomSheetDialog(context)
         val view = LayoutInflater.from(context).inflate(R.layout.dialog_icon_picker_sheet, null)
-        sheet.setContentView(view)
-        (view.parent as? View)?.setBackgroundColor(Color.TRANSPARENT)
+        val sheet = createEdgeToEdgeSheet(context, view)
 
+        val etSearch = view.findViewById<EditText>(R.id.etIconSearch)
+        val tvStatus = view.findViewById<TextView>(R.id.tvIconSearchStatus)
         val grid = view.findViewById<GridLayout>(R.id.gridIconChoices)
         val density = context.resources.displayMetrics.density
+        val handler = Handler(Looper.getMainLooper())
+        var searchToken = 0
 
-        SmartIconResolver.ICON_CHOICES.forEach { choice ->
+        fun addTile(
+            key: String,
+            labelText: String,
+            fgColor: Int,
+            bindIcon: (ImageView) -> Unit
+        ) {
             val tile = LinearLayout(context).apply {
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = 0
@@ -380,22 +426,18 @@ object AppDialogs {
                 isFocusable = true
                 setOnClickListener {
                     sheet.dismiss()
-                    onSelectIconKey(choice.key)
+                    onSelectIconKey(key)
                 }
             }
 
-            val fgColor = ContextCompat.getColor(context, choice.colorRes)
             val icon = ImageView(context).apply {
                 layoutParams = LinearLayout.LayoutParams((36 * density).toInt(), (36 * density).toInt())
-                setImageResource(choice.iconRes)
                 setPadding((7 * density).toInt(), (7 * density).toInt(), (7 * density).toInt(), (7 * density).toInt())
                 setBackgroundResource(R.drawable.bg_icon_soft)
                 backgroundTintList = ColorStateList.valueOf(
                     Color.argb(38, Color.red(fgColor), Color.green(fgColor), Color.blue(fgColor))
                 )
-                if (!choice.preserveOriginalColors) {
-                    ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(fgColor))
-                }
+                bindIcon(this)
             }
 
             val label = TextView(context).apply {
@@ -403,9 +445,10 @@ object AppDialogs {
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT
                 ).apply { topMargin = (6 * density).toInt() }
-                text = choice.label
+                text = labelText
                 textSize = 11f
                 maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
             }
 
@@ -414,6 +457,73 @@ object AppDialogs {
             grid.addView(tile)
         }
 
+        fun renderGrid(
+            localItems: List<SmartIconResolver.IconChoice>,
+            onlineItems: List<SmartIconResolver.OnlineIconChoice>
+        ) {
+            grid.removeAllViews()
+            val localNames = localItems.map { it.label.lowercase() }.toSet()
+
+            localItems.forEach { choice ->
+                val fg = ContextCompat.getColor(context, choice.colorRes)
+                addTile(choice.key, choice.label, fg) { iv ->
+                    iv.setImageResource(choice.iconRes)
+                    if (!choice.preserveOriginalColors) {
+                        ImageViewCompat.setImageTintList(iv, ColorStateList.valueOf(fg))
+                    }
+                }
+            }
+
+            onlineItems.filter { it.label.lowercase() !in localNames }.forEach { online ->
+                val fg = ContextCompat.getColor(context, online.colorRes)
+                addTile(online.key, online.label, fg) { iv ->
+                    iv.setImageDrawable(LucideVectorDrawable(online.svgBody, fg))
+                }
+            }
+        }
+
+        renderGrid(SmartIconResolver.ICON_CHOICES, emptyList())
+
+        var pendingRunnable: Runnable? = null
+        etSearch.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                val query = s?.toString().orEmpty().trim()
+                val localMatches = SmartIconResolver.filterLocalChoices(query)
+                renderGrid(localMatches, emptyList())
+
+                pendingRunnable?.let { handler.removeCallbacks(it) }
+                val currentToken = ++searchToken
+
+                if (query.length < 2) {
+                    tvStatus.visibility = View.GONE
+                    return
+                }
+
+                tvStatus.text = "Searching more icons for \"$query\"..."
+                tvStatus.visibility = View.VISIBLE
+
+                val r = Runnable {
+                    SmartIconResolver.searchOnlineLucideIcons(context, query) { onlineResults ->
+                        if (currentToken != searchToken || !sheet.isShowing) return@searchOnlineLucideIcons
+                        renderGrid(localMatches, onlineResults)
+                        tvStatus.visibility = if (localMatches.isEmpty() && onlineResults.isEmpty()) {
+                            tvStatus.text = "No matching icons found"
+                            View.VISIBLE
+                        } else {
+                            View.GONE
+                        }
+                    }
+                }
+                pendingRunnable = r
+                handler.postDelayed(r, 320L)
+            }
+        })
+
+        sheet.setOnDismissListener {
+            pendingRunnable?.let { handler.removeCallbacks(it) }
+        }
         sheet.show()
     }
 }

@@ -78,21 +78,18 @@ class AddExpenseActivity : AppCompatActivity() {
         val btnPickCustomIcon = findViewById<ImageView>(R.id.btnPickCustomIcon)
 
         fun applyCustomIconPreview(key: String?) {
-            val choice = SmartIconResolver.findChoice(key)
-            if (choice != null) {
-                btnPickCustomIcon.setImageResource(choice.iconRes)
-                if (choice.preserveOriginalColors) {
-                    btnPickCustomIcon.clearColorFilter()
-                } else {
-                    btnPickCustomIcon.setColorFilter(ContextCompat.getColor(this, choice.colorRes))
-                }
-            } else {
-                btnPickCustomIcon.setImageResource(R.drawable.ic_cat_other)
-                btnPickCustomIcon.setColorFilter(ContextCompat.getColor(this, R.color.accent_text))
-            }
+            SmartIconResolver.bindKeyPreview(btnPickCustomIcon, this, key, R.color.accent_text)
         }
 
         fun updateOtherLiveIcon(noteText: String) {
+            val lucideSvg = SmartIconResolver.getCachedLucideSvg(this, pendingCustomIconKey)
+            if (lucideSvg != null) {
+                iconOther.clearColorFilter()
+                iconOther.setImageDrawable(
+                    LucideVectorDrawable(lucideSvg, ContextCompat.getColor(this, R.color.accent_text))
+                )
+                return
+            }
             val customChoice = SmartIconResolver.findChoice(pendingCustomIconKey)
             if (customChoice != null) {
                 iconOther.setImageResource(customChoice.iconRes)

@@ -120,7 +120,7 @@
             android:backgroundTint="@color/lime_soft"
             android:contentDescription="@null"
             android:padding="10dp"
-            android:src="@drawable/ic_cat_other"
+            android:src="@drawable/ic_search"
             app:tint="@color/accent_text" />
 
         <TextView
