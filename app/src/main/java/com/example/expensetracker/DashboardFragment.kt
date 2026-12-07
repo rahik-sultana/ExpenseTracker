@@ -213,11 +213,14 @@ class DashboardFragment : Fragment() {
             val budget = UserManager.getMonthlyBudget(requireContext())
             val spent = currentMonthExpenses()
             val pct = if (budget > 0) ((spent * 100) / budget).toInt() else 0
-            Toast.makeText(
-                requireContext(),
-                "Spent ${Format.taka(spent)} of ${Format.taka(budget)} ($pct%)",
-                Toast.LENGTH_LONG
-            ).show()
+            val tone = if (pct >= 80) MainActivity.BannerTone.WARN else MainActivity.BannerTone.INFO
+            (activity as? MainActivity)?.showBanner(
+                tone = tone,
+                title = "Monthly budget at $pct%",
+                message = "Spent ${Format.taka(spent)} of ${Format.taka(budget)}.",
+                progressPercent = pct.coerceIn(0, 100),
+                onClick = { (activity as? MainActivity)?.openTab(3) }
+            )
         }
         view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
             val allExpenses = TransactionRepository.getAll(requireContext()).filter { !it.isIncome }
@@ -228,7 +231,11 @@ class DashboardFragment : Fragment() {
                 val topAmt = top.value.sumOf { it.amount }
                 "Top category: ${top.key.label} (${Format.taka(topAmt)})."
             }
-            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+            (activity as? MainActivity)?.showBanner(
+                tone = MainActivity.BannerTone.INFO,
+                title = "Spending insight",
+                message = msg
+            )
         }
     }
 

@@ -127,6 +127,7 @@ class AddExpenseActivity : AppCompatActivity() {
                 timeMillis = calendar.timeInMillis
             )
 
+            NotificationHelper.checkAndNotifyBudget(this)
             Toast.makeText(this, "Saved ${Format.taka(amount)}", Toast.LENGTH_SHORT).show()
             finish()
         }

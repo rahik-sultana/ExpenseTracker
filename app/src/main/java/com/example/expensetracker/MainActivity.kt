@@ -1,15 +1,49 @@
 package com.example.expensetracker
 
+import android.Manifest
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.ImageViewCompat
 import androidx.fragment.app.Fragment
+import java.util.Calendar
 
 class MainActivity : AppCompatActivity() {
 
+    enum class BannerTone { WARN, SUCCESS, ERROR, INFO }
+
     private lateinit var bottomNav: CurvedBottomNavView
+    private lateinit var bannerCard: View
+    private lateinit var ivBannerBadge: ImageView
+    private lateinit var tvBannerTitle: TextView
+    private lateinit var tvBannerMessage: TextView
+    private lateinit var pbBannerProgress: ProgressBar
+    private val bannerHandler = Handler(Looper.getMainLooper())
+    private val hideBannerRunnable = Runnable { dismissBanner() }
+
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            NotificationHelper.scheduleDailyReminder(this)
+            NotificationHelper.checkAndNotifyBudget(this)
+            AppFeedback.show(this, "Notifications enabled", AppFeedback.Tone.SUCCESS)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -27,20 +61,32 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         bottomNav = findViewById(R.id.bottomNav)
+        bannerCard = findViewById(R.id.inAppBannerCard)
+        ivBannerBadge = findViewById(R.id.ivBannerBadge)
+        tvBannerTitle = findViewById(R.id.tvBannerTitle)
+        tvBannerMessage = findViewById(R.id.tvBannerMessage)
+        pbBannerProgress = findViewById(R.id.pbBannerProgress)
+
+        findViewById<View>(R.id.bannerHost).applySystemBarInsets(bottom = false)
+        findViewById<View>(R.id.btnBannerDismiss).setOnClickListener { dismissBanner() }
+
         // Keep the bar above the gesture area, and hide it while the keyboard is open.
-        val navHost = findViewById<android.view.View>(R.id.navHost)
+        val navHost = findViewById<View>(R.id.navHost)
         navHost.applySystemBarInsets(top = false)
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainRootLayout)) { _, insets ->
-            val imeOpen = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
-            navHost.visibility = if (imeOpen) android.view.View.GONE else android.view.View.VISIBLE
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainRootLayout)) { _, insets ->
+            val imeOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
+            navHost.visibility = if (imeOpen) View.GONE else View.VISIBLE
             insets
         }
 
-        // After a theme change (or rotation) Android recreates this screen.
-        // Fragments come back by themselves, so we only restore which tab was selected.
-        val startIndex = savedInstanceState?.getInt(KEY_TAB_INDEX) ?: 0
+        val intentTab = intent.getIntExtra(EXTRA_OPEN_TAB, -1)
+        val startIndex = when {
+            intentTab in 0..3 -> intentTab
+            savedInstanceState != null -> savedInstanceState.getInt(KEY_TAB_INDEX)
+            else -> 0
+        }
         bottomNav.select(startIndex, animate = false)
-        if (savedInstanceState == null) {
+        if (savedInstanceState == null || intentTab in 0..3) {
             showTab(startIndex)
         }
 
@@ -56,6 +102,16 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
+
+        if (savedInstanceState == null) {
+            ensureNotificationSetup()
+            checkBudgetBannerOnLaunch()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        NotificationHelper.checkAndNotifyBudget(this)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -70,6 +126,119 @@ class MainActivity : AppCompatActivity() {
         bottomNav.select(index, animate = true, notify = true)
     }
 
+    fun requestNotificationsWithRationale() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            !NotificationHelper.hasNotificationPermission(this)
+        ) {
+            AppDialogs.showPermissionDialog(
+                context = this,
+                iconRes = R.drawable.ic_bell,
+                title = "Allow notifications?",
+                message = "Get an alert when you reach 80% of your monthly budget and a gentle daily reminder.",
+                onAllow = {
+                    requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                }
+            )
+        } else {
+            NotificationHelper.scheduleDailyReminder(this)
+        }
+    }
+
+    private fun ensureNotificationSetup() {
+        if (NotificationHelper.hasNotificationPermission(this)) {
+            NotificationHelper.scheduleDailyReminder(this)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestNotificationsWithRationale()
+        }
+    }
+
+    private fun checkBudgetBannerOnLaunch() {
+        val budget = UserManager.getMonthlyBudget(this)
+        if (budget <= 0L) return
+        val now = Calendar.getInstance()
+        val m = now.get(Calendar.MONTH)
+        val y = now.get(Calendar.YEAR)
+        val txCal = Calendar.getInstance()
+        val spent = TransactionRepository.getAll(this)
+            .filter { !it.isIncome }
+            .filter {
+                txCal.timeInMillis = it.timeMillis
+                txCal.get(Calendar.MONTH) == m && txCal.get(Calendar.YEAR) == y
+            }
+            .sumOf { it.amount }
+
+        val pct = ((spent * 100) / budget).toInt()
+        if (pct >= 80) {
+            showBanner(
+                tone = BannerTone.WARN,
+                title = "Monthly budget at $pct%",
+                message = "${Format.taka(spent)} of ${Format.taka(budget)} used.",
+                progressPercent = pct.coerceIn(0, 100),
+                onClick = { openTab(3) }
+            )
+        }
+    }
+
+    fun showBanner(
+        tone: BannerTone,
+        title: String,
+        message: String,
+        progressPercent: Int? = null,
+        onClick: (() -> Unit)? = null
+    ) {
+        if (!::bannerCard.isInitialized) return
+        bannerHandler.removeCallbacks(hideBannerRunnable)
+
+        val (iconRes, iconTintRes, bgTintRes) = when (tone) {
+            BannerTone.WARN -> Triple(R.drawable.ic_warning, R.color.warn, R.color.warn_soft)
+            BannerTone.SUCCESS -> Triple(R.drawable.ic_check, R.color.accent_text, R.color.lime_soft)
+            BannerTone.ERROR -> Triple(R.drawable.ic_warning, R.color.expense, R.color.chip_expense_bg)
+            BannerTone.INFO -> Triple(R.drawable.ic_info, R.color.info, R.color.info_soft)
+        }
+        ivBannerBadge.setImageResource(iconRes)
+        ivBannerBadge.backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(this, bgTintRes))
+        ImageViewCompat.setImageTintList(
+            ivBannerBadge,
+            ColorStateList.valueOf(ContextCompat.getColor(this, iconTintRes))
+        )
+        tvBannerTitle.text = title
+        tvBannerMessage.text = message
+
+        if (progressPercent != null) {
+            pbBannerProgress.visibility = View.VISIBLE
+            pbBannerProgress.progress = progressPercent.coerceIn(0, 100)
+        } else {
+            pbBannerProgress.visibility = View.GONE
+        }
+
+        bannerCard.setOnClickListener {
+            dismissBanner()
+            onClick?.invoke()
+        }
+
+        bannerCard.visibility = View.VISIBLE
+        bannerCard.translationY = -bannerCard.height.toFloat().coerceAtLeast(180f)
+        bannerCard.alpha = 0f
+        bannerCard.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(280)
+            .start()
+
+        bannerHandler.postDelayed(hideBannerRunnable, 4500)
+    }
+
+    fun dismissBanner() {
+        if (!::bannerCard.isInitialized || bannerCard.visibility != View.VISIBLE) return
+        bannerHandler.removeCallbacks(hideBannerRunnable)
+        bannerCard.animate()
+            .translationY(-180f)
+            .alpha(0f)
+            .setDuration(220)
+            .withEndAction { bannerCard.visibility = View.GONE }
+            .start()
+    }
+
     private fun showTab(index: Int) {
         val fragment: Fragment = when (index) {
             0 -> DashboardFragment()
@@ -82,7 +251,8 @@ class MainActivity : AppCompatActivity() {
             .commit()
     }
 
-    private companion object {
-        const val KEY_TAB_INDEX = "selected_tab_index"
+    companion object {
+        private const val KEY_TAB_INDEX = "selected_tab_index"
+        const val EXTRA_OPEN_TAB = "extra_open_tab"
     }
 }

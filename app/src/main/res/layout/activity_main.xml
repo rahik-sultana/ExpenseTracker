@@ -12,6 +12,16 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Top In-App Banner Host (sits below status bar) -->
+    <FrameLayout
+        android:id="@+id/bannerHost"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top">
+
+        <include layout="@layout/layout_in_app_banner" />
+    </FrameLayout>
+
     <!-- Bottom area: fade + floating navigation bar. Gesture-bar inset is added in code. -->
     <FrameLayout
         android:id="@+id/navHost"

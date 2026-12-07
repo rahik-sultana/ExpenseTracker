@@ -10,5 +10,6 @@ class ExpenseApp : Application() {
     override fun onCreate() {
         super.onCreate()
         UserManager.applyTheme(this)
+        NotificationHelper.createChannels(this)
     }
 }

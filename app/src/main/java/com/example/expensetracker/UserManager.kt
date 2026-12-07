@@ -16,6 +16,8 @@ object UserManager {
     private const val KEY_PROFILE_IMAGE_URI = "profile_image_uri"
     private const val KEY_IS_DARK_MODE = "is_dark_mode"
     private const val KEY_MONTHLY_BUDGET = "monthly_budget"
+    private const val KEY_DAILY_REMINDER = "daily_reminder_enabled"
+    private const val KEY_BUDGET_ALERT_MONTH = "budget_alert_month"
     private const val DEFAULT_MONTHLY_BUDGET = 30_000L
 
     private fun getPrefs(context: Context): SharedPreferences {
@@ -101,6 +103,22 @@ object UserManager {
 
     fun saveMonthlyBudget(context: Context, budget: Long) {
         getPrefs(context).edit().putLong(KEY_MONTHLY_BUDGET, budget).apply()
+    }
+
+    fun isDailyReminderEnabled(context: Context): Boolean {
+        return getPrefs(context).getBoolean(KEY_DAILY_REMINDER, true)
+    }
+
+    fun setDailyReminderEnabled(context: Context, enabled: Boolean) {
+        getPrefs(context).edit().putBoolean(KEY_DAILY_REMINDER, enabled).apply()
+    }
+
+    fun getLastBudgetAlertMonth(context: Context): String {
+        return getPrefs(context).getString(KEY_BUDGET_ALERT_MONTH, "") ?: ""
+    }
+
+    fun setLastBudgetAlertMonth(context: Context, monthKey: String) {
+        getPrefs(context).edit().putString(KEY_BUDGET_ALERT_MONTH, monthKey).apply()
     }
 
     /**

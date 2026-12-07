@@ -25,7 +25,7 @@
     <!-- Lime is too light as text on off-white, so links use a darker lime -->
     <color name="accent_text">#4D7C0F</color>
     <color name="lime_soft">#2EA3E635</color>
-    <color name="top_glow">#3DA3E635</color>
+    <color name="top_glow">#1FA3E635</color>
     <!-- Same color as bg_screen but fully transparent (for gradients) -->
     <color name="bg_screen_clear">#00F5F6F2</color>
 
@@ -42,12 +42,21 @@
     <color name="hero_expense">#FB7185</color>
 
     <!-- Quick action tile -->
-    <color name="tile_bg">#121316</color>
+    <color name="tile_bg">#FFFFFF</color>
 
     <!-- AI Insight -->
     <color name="ai_bg">#FEF3C7</color>
     <color name="ai_border">#47D97706</color>
     <color name="ai_accent">#D97706</color>
+
+    <!-- Popups, Snackbars, Banners & Notifications -->
+    <color name="on_expense">#FFFFFFFF</color>
+    <color name="warn">#D97706</color>
+    <color name="warn_soft">#29F59E0B</color>
+    <color name="info">#0284C7</color>
+    <color name="info_soft">#2938BDF8</color>
+    <color name="snackbar_bg">#121316</color>
+    <color name="snackbar_text">#F8FAFC</color>
 
     <!-- Bottom navigation (dark bar in both themes) -->
     <color name="nav_bar">#14161B</color>
