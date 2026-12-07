@@ -203,6 +203,18 @@ class DashboardFragment : Fragment() {
     // ---- Quick actions --------------------------------------------------------------------
 
     private fun bindQuickActions(view: View) {
+        view.findViewById<View>(R.id.chipIncome).setOnClickListener {
+            startActivity(
+                Intent(requireContext(), AddExpenseActivity::class.java)
+                    .putExtra(AddExpenseActivity.EXTRA_INITIAL_TYPE, "INCOME")
+            )
+        }
+        view.findViewById<View>(R.id.chipExpenses).setOnClickListener {
+            startActivity(
+                Intent(requireContext(), AddExpenseActivity::class.java)
+                    .putExtra(AddExpenseActivity.EXTRA_INITIAL_TYPE, "EXPENSE")
+            )
+        }
         view.findViewById<View>(R.id.btnQuickAdd).setOnClickListener {
             startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
         }

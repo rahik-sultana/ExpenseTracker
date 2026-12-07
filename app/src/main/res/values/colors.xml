@@ -9,6 +9,8 @@
     <color name="obsidian">#121316</color>
     <color name="amber">#F59E0B</color>
     <color name="sky">#38BDF8</color>
+    <color name="cat_violet">#A78BFA</color>
+    <color name="cat_teal">#2DD4BF</color>
 
     <!-- ===== LIGHT theme tokens (values-night overrides these) ===== -->
     <color name="bg_screen">#F5F6F2</color>

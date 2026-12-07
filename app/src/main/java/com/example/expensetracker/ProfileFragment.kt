@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.google.android.material.switchmaterial.SwitchMaterial
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Calendar
@@ -138,36 +139,41 @@ class ProfileFragment : Fragment() {
 
         val fabChangePhoto = view.findViewById<FloatingActionButton>(R.id.fabChangePhoto)
         val rowProfileNameHeader = view.findViewById<View>(R.id.rowProfileNameHeader)
-        val btnProfileThemeToggle = view.findViewById<TextView>(R.id.btnProfileThemeToggle)
-        val btnProfileReminderToggle = view.findViewById<TextView>(R.id.btnProfileReminderToggle)
+        val switchThemeMode = view.findViewById<SwitchMaterial>(R.id.switchThemeMode)
+        val switchDailyReminder = view.findViewById<SwitchMaterial>(R.id.switchDailyReminder)
         val rowMonthlyBudget = view.findViewById<View>(R.id.rowMonthlyBudget)
         val tvProfileBudgetValue = view.findViewById<TextView>(R.id.tvProfileBudgetValue)
 
-        // Theme toggle
-        val isDark = UserManager.isDarkMode(requireContext())
-        btnProfileThemeToggle.text = if (isDark) "🌙 Dark" else "☀️ Light"
-        btnProfileThemeToggle.setOnClickListener {
-            UserManager.setDarkMode(requireContext(), !isDark)
-        }
-
-        // Daily reminder toggle
-        fun updateReminderLabel() {
-            val enabled = UserManager.isDailyReminderEnabled(requireContext())
-            btnProfileReminderToggle.text = if (enabled) "On" else "Off"
-            btnProfileReminderToggle.setTextColor(
-                ContextCompat.getColor(
-                    requireContext(),
-                    if (enabled) R.color.accent_text else R.color.text_secondary
-                )
+        fun styleSwitch(sw: SwitchMaterial, checked: Boolean) {
+            val thumbColor = ContextCompat.getColor(
+                requireContext(),
+                if (checked) R.color.on_lime else R.color.text_secondary
             )
+            val trackColor = ContextCompat.getColor(
+                requireContext(),
+                if (checked) R.color.lime else R.color.bg_chip
+            )
+            sw.thumbTintList = android.content.res.ColorStateList.valueOf(thumbColor)
+            sw.trackTintList = android.content.res.ColorStateList.valueOf(trackColor)
         }
-        updateReminderLabel()
 
-        btnProfileReminderToggle.setOnClickListener {
-            val next = !UserManager.isDailyReminderEnabled(requireContext())
-            UserManager.setDailyReminderEnabled(requireContext(), next)
-            updateReminderLabel()
-            if (next) {
+        // Theme switch
+        val isDark = UserManager.isDarkMode(requireContext())
+        switchThemeMode.isChecked = isDark
+        styleSwitch(switchThemeMode, isDark)
+        switchThemeMode.setOnCheckedChangeListener { _, checked ->
+            styleSwitch(switchThemeMode, checked)
+            UserManager.setDarkMode(requireContext(), checked)
+        }
+
+        // Daily reminder switch
+        val reminderOn = UserManager.isDailyReminderEnabled(requireContext())
+        switchDailyReminder.isChecked = reminderOn
+        styleSwitch(switchDailyReminder, reminderOn)
+        switchDailyReminder.setOnCheckedChangeListener { _, checked ->
+            styleSwitch(switchDailyReminder, checked)
+            UserManager.setDailyReminderEnabled(requireContext(), checked)
+            if (checked) {
                 (activity as? MainActivity)?.requestNotificationsWithRationale()
                 AppFeedback.show(requireActivity(), "Daily reminder enabled", AppFeedback.Tone.SUCCESS)
             } else {

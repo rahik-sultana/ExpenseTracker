@@ -51,6 +51,11 @@ class AddExpenseActivity : AppCompatActivity() {
             }
         }
         typeTabs.forEach { (tab, tabType) -> tab.setOnClickListener { updateTypeSelection(tabType) } }
+        intent.getStringExtra(EXTRA_INITIAL_TYPE)?.let { initial ->
+            if (initial == "INCOME" || initial == "EXPENSE" || initial == "TRANSFER") {
+                updateTypeSelection(initial)
+            }
+        }
 
         // Category 4x2 Grid
         val categories = listOf(
@@ -131,5 +136,9 @@ class AddExpenseActivity : AppCompatActivity() {
             Toast.makeText(this, "Saved ${Format.taka(amount)}", Toast.LENGTH_SHORT).show()
             finish()
         }
+    }
+
+    companion object {
+        const val EXTRA_INITIAL_TYPE = "extra_initial_type"
     }
 }

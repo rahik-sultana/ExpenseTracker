@@ -147,11 +147,14 @@
                 android:orientation="horizontal">
 
                 <LinearLayout
+                    android:id="@+id/chipIncome"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_balance_chip"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:orientation="vertical"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="8dp">
@@ -176,11 +179,14 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/chipExpenses"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="5dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_balance_chip"
+                    android:clickable="true"
+                    android:focusable="true"
                     android:orientation="vertical"
                     android:paddingHorizontal="12dp"
                     android:paddingVertical="8dp">
