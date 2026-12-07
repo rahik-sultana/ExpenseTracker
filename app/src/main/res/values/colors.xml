@@ -1,25 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="purple_200">#FFBB86FC</color>
-    <color name="purple_500">#FF6200EE</color>
-    <color name="purple_700">#FF3700B3</color>
-    <color name="teal_200">#FF03DAC5</color>
-    <color name="teal_700">#FF018786</color>
+    <!-- ===== Base ===== -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- ExpenseTracker Theme Colors -->
-    <color name="bg_screen">#F5F8F6</color>
-    <color name="surface_card">#FFFFFF</color>
-    <color name="surface_input">#F7FAF8</color>
-    <color name="border_subtle">#E2ECE6</color>
-    <color name="emerald_dark">#1B4D3E</color>
-    <color name="emerald_medium">#2D735D</color>
-    <color name="emerald_light">#E8F5EE</color>
-    <color name="emerald_accent">#10B981</color>
-    <color name="expense_red">#E11D48</color>
-    <color name="expense_red_light">#FFE4E6</color>
-    <color name="text_primary">#1F2937</color>
-    <color name="text_secondary">#4B5563</color>
-    <color name="text_muted">#9CA3AF</color>
+    <!-- ===== Brand (same in Light & Dark) ===== -->
+    <color name="lime">#A3E635</color>
+    <color name="obsidian">#121316</color>
+    <color name="amber">#F59E0B</color>
+    <color name="sky">#38BDF8</color>
+
+    <!-- ===== LIGHT theme tokens (values-night overrides these) ===== -->
+    <color name="bg_screen">#F5F6F2</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_chip">#EEF0EA</color>
+    <color name="border_subtle">#E5E7EB</color>
+
+    <color name="text_primary">#111318</color>
+    <color name="text_secondary">#64748B</color>
+    <color name="text_muted">#94A3B8</color>
+
+    <!-- Text that sits ON a lime fill (never white!) -->
+    <color name="on_lime">#121316</color>
+    <!-- Lime is too light as text on off-white, so links use a darker lime -->
+    <color name="accent_text">#4D7C0F</color>
+    <color name="lime_soft">#2EA3E635</color>
+    <color name="top_glow">#3DA3E635</color>
+    <!-- Same color as bg_screen but fully transparent (for gradients) -->
+    <color name="bg_screen_clear">#00F5F6F2</color>
+
+    <color name="income">#16A34A</color>
+    <color name="expense">#E11D48</color>
+    <color name="ink">#121316</color>
+
+    <!-- Hero balance card -->
+    <color name="hero_start">#121316</color>
+    <color name="hero_end">#1E2229</color>
+    <color name="hero_border">#00000000</color>
+    <color name="hero_chip_bg">#14FFFFFF</color>
+    <color name="hero_income">#4ADE80</color>
+    <color name="hero_expense">#FB7185</color>
+
+    <!-- Quick action tile -->
+    <color name="tile_bg">#121316</color>
+
+    <!-- AI Insight -->
+    <color name="ai_bg">#FEF3C7</color>
+    <color name="ai_border">#47D97706</color>
+    <color name="ai_accent">#D97706</color>
+
+    <!-- Bottom navigation (dark bar in both themes) -->
+    <color name="nav_bar">#14161B</color>
+    <color name="nav_bar_stroke">#1AFFFFFF</color>
+    <color name="nav_icon_inactive">#94A3B8</color>
+    <color name="nav_icon_active">#111318</color>
+
+    <!-- ===== Legacy aliases (still used by screens not redesigned yet).
+         Remove after Step 6 when every layout uses the tokens above. ===== -->
+    <color name="brand_primary">@color/lime</color>
+    <color name="brand_primary_dark">@color/lime</color>
+    <color name="brand_primary_variant">@color/lime</color>
+    <color name="brand_income">@color/income</color>
+    <color name="brand_expense">@color/expense</color>
+    <color name="brand_blue">@color/sky</color>
+    <color name="bg_surface">@color/bg_card</color>
+    <color name="bg_surface_alt">@color/bg_chip</color>
+    <color name="bg_surface_elevated">@color/bg_card</color>
+    <color name="border_strong">@color/border_subtle</color>
+    <color name="text_on_dark">#FFFFFFFF</color>
+    <color name="chip_primary_bg">@color/lime_soft</color>
+    <color name="chip_income_bg">#1F16A34A</color>
+    <color name="chip_expense_bg">#1FE11D48</color>
+    <color name="balance_card_start">@color/hero_start</color>
+    <color name="balance_card_mid">@color/hero_start</color>
+    <color name="balance_card_end">@color/hero_end</color>
+    <color name="balance_card_border">@color/hero_border</color>
+    <color name="balance_card_text_primary">#FFFFFFFF</color>
+    <color name="balance_card_text_secondary">#B3FFFFFF</color>
+    <color name="balance_card_chip_bg">@color/hero_chip_bg</color>
+    <color name="balance_card_chip_border">#00000000</color>
+    <color name="nav_bar_bg">@color/nav_bar</color>
+    <color name="nav_active">@color/lime</color>
+    <color name="nav_inactive">@color/nav_icon_inactive</color>
+    <color name="emerald_dark">@color/lime</color>
+    <color name="emerald_medium">@color/lime</color>
+    <color name="emerald_light">@color/lime_soft</color>
+    <color name="emerald_accent">@color/income</color>
+    <color name="expense_red">@color/expense</color>
+    <color name="expense_red_light">#1FE11D48</color>
+    <color name="surface_card">@color/bg_card</color>
+    <color name="surface_input">@color/bg_card</color>
 </resources>

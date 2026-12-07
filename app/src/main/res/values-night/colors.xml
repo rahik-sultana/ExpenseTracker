@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- DARK overrides. Brand colors (lime, obsidian...) live only in values/colors.xml.
+         Legacy aliases are inherited from values/colors.xml and resolve to these values. -->
+    <color name="bg_screen">#0A0B0E</color>
+    <color name="bg_card">#14161B</color>
+    <color name="bg_chip">#1E2128</color>
+    <color name="border_subtle">#14FFFFFF</color>
+
+    <color name="text_primary">#F8FAFC</color>
+    <color name="text_secondary">#94A3B8</color>
+    <color name="text_muted">#64748B</color>
+
+    <color name="on_lime">#0A0B0E</color>
+    <color name="accent_text">#A3E635</color>
+    <color name="lime_soft">#2EA3E635</color>
+    <color name="top_glow">#2EA3E635</color>
+    <color name="bg_screen_clear">#000A0B0E</color>
+
+    <color name="income">#4ADE80</color>
+    <color name="expense">#FB7185</color>
+    <color name="ink">#F8FAFC</color>
+
+    <color name="hero_start">#191E18</color>
+    <color name="hero_end">#111411</color>
+    <color name="hero_border">#4DA3E635</color>
+
+    <color name="tile_bg">#14161B</color>
+
+    <color name="ai_bg">#1FFBBF24</color>
+    <color name="ai_border">#47D97706</color>
+    <color name="ai_accent">#FBBF24</color>
+
+    <color name="chip_income_bg">#1F4ADE80</color>
+    <color name="chip_expense_bg">#1FFB7185</color>
+    <color name="expense_red_light">#1FFB7185</color>
+</resources>

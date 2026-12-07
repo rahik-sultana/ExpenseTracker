@@ -100,17 +100,16 @@ Do not overwhelm me with advanced technical explanations.
 ## 10. Current Project Status
 The project has already been created in Android Studio.
 
-Development is in its early stage.
-
-First inspect:
-- Project structure
-- Existing source code
-- Current screens
-- Implemented features
-- Dependencies
-- Gradle configuration
-
-Do not assume any feature exists without checking.
+Development is progressing with modern UI/UX overhaul:
+- **AGP Version:** Configured to `9.4.1` in `gradle/libs.versions.toml`.
+- **UI Redesign Architecture:** Implemented based on `ExpenseTracker_Redesign (1).html` design specifications:
+  - **Language:** 100% English UI with official BDT currency symbol `৳`.
+  - **Color Palette & Themes:** Obsidian Matte Black & Fresh Lime (`#A3E635`) with full dual-mode support (Light `#F5F6F2` and Dark `#0A0B0E`), semantic Income (`#16A34A` / `#4ADE80`), Expense (`#E11D48` / `#FB7185`), and AI Insight amber (`#FEF3C7` / `#FBBF24`).
+  - **Live Theme Toggle:** Interactive toggle pills on Dashboard and Profile (`☀️ Light` / `🌙 Dark`) applied globally via `ExpenseApp` and `UserManager`.
+  - **Edge-to-Edge & Insets:** `enableEdgeToEdge()` with `applySystemBarInsets()` (`InsetsExt.kt`) so top glow and backgrounds bleed behind status/gesture bars cleanly without overlap.
+  - **Animated Bottom Navigation:** Custom `CurvedBottomNavView` with 4 tabs (`Home`, `History`, `Analytics`, `Profile`), sliding curved cradle notch, and raised lime active puck over a bottom gradient fade (`bg_nav_fade.xml`).
+  - **App Logo & Branding:** Official Obsidian + Lime trend mark (`ic_app_logo.xml`).
+- **Implemented Screens & Persistence:** Animated Splash (`SplashActivity` with `SplashLogoView`), Welcome / Onboarding (`WelcomeActivity` with Guest & Google Sign-In), Dashboard (`DashboardFragment`), Add Transaction (`AddExpenseActivity`), History (`HistoryFragment` with search, filters, and long-press delete), Analytics (`NotificationsFragment` with `DonutChartView`), Profile & Settings (`ProfileFragment` with Monthly Budget dialog, Google Sign-In/Log Out, Cloud Backup sync, and Reset confirmation). Backed by local SQLite persistence (`ExpenseDatabase` + `TransactionRepository`), `UserManager`, and Firebase (`AuthManager` + `CloudSyncManager`).
 
 ## 11. Golden Rule
 My confirmed requirements are the source of truth.

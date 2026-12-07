@@ -1,26 +1,27 @@
 package com.example.expensetracker
 
-import android.app.DatePickerDialog
+import android.content.Intent
 import android.os.Bundle
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Spinner
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
-import java.text.SimpleDateFormat
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import java.util.Calendar
-import java.util.Locale
+import kotlin.math.abs
 
 class DashboardFragment : Fragment() {
 
-    private var selectedType: String = "EXPENSE"
-    private val calendar: Calendar = Calendar.getInstance()
+    private lateinit var recentAdapter: TransactionAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -32,108 +33,233 @@ class DashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        view.applySystemBarInsets()
 
-        // 1. Personalized Greeting
-        val tvGreeting = view.findViewById<TextView>(R.id.tvDashboardGreeting)
-        val tvAvatar = view.findViewById<TextView>(R.id.tvHeaderAvatar)
+        bindGreeting(view)
+        bindThemeToggle(view)
+        bindQuickActions(view)
+
+        recentAdapter = TransactionAdapter(showDay = true)
+        val list = view.findViewById<RecyclerView>(R.id.rvRecent)
+        list.layoutManager = LinearLayoutManager(requireContext())
+        list.adapter = recentAdapter
+    }
+
+    override fun onResume() {
+        super.onResume()
+        view?.let { refreshData(it) }
+    }
+
+    private fun refreshData(view: View) {
+        val all = TransactionRepository.getAll(requireContext())
+        bindBalance(view, all)
+        buildWeekChart(view, all)
+        bindRecent(view, all)
+    }
+
+    // ---- Greeting + avatar ----------------------------------------------------------------
+
+    private fun bindGreeting(view: View) {
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        view.findViewById<TextView>(R.id.tvGreetingTime).text = when (hour) {
+            in 4..11 -> "Good morning,"
+            in 12..16 -> "Good afternoon,"
+            else -> "Good evening,"
+        }
+
         val fullName = UserManager.getUserName(requireContext())
-        val firstName = fullName.split(" ").firstOrNull() ?: fullName
+        val firstName = fullName.split(" ").firstOrNull { it.isNotBlank() } ?: "Friend"
+        view.findViewById<TextView>(R.id.tvDashboardName).text = firstName
 
-        if (firstName.isNotEmpty()) {
-            tvGreeting.text = "Welcome Back, $firstName!"
-            // Set initials in header avatar
-            val initials = fullName.split(" ")
-                .filter { it.isNotEmpty() }
-                .take(2)
-                .map { it.first().uppercase() }
-                .joinToString("")
-            tvAvatar.text = if (initials.isNotEmpty()) initials else "ET"
-        } else {
-            tvGreeting.text = "Welcome Back!"
-            tvAvatar.text = "ET"
-        }
+        val initials = fullName.split(" ")
+            .filter { it.isNotBlank() }
+            .take(2)
+            .joinToString("") { it.first().uppercase() }
+        view.findViewById<TextView>(R.id.tvHeaderAvatar).text = initials.ifEmpty { "ET" }
+    }
 
-        // 2. Form Views
-        val etAmount = view.findViewById<EditText>(R.id.etAmount)
-        val btnTypeExpense = view.findViewById<TextView>(R.id.btnTypeExpense)
-        val btnTypeIncome = view.findViewById<TextView>(R.id.btnTypeIncome)
-        val spinnerCategory = view.findViewById<Spinner>(R.id.spinnerCategory)
-        val layoutDatePicker = view.findViewById<LinearLayout>(R.id.layoutDatePicker)
-        val tvSelectedDate = view.findViewById<TextView>(R.id.tvSelectedDate)
-        val etDescription = view.findViewById<EditText>(R.id.etDescription)
-        val btnSaveTransaction = view.findViewById<MaterialButton>(R.id.btnSaveTransaction)
+    // ---- Light / Dark toggle --------------------------------------------------------------
 
-        // 3. Set today's date initially
-        updateDateLabel(tvSelectedDate)
-
-        // 4. Date Picker Dialog
-        layoutDatePicker.setOnClickListener {
-            val datePickerDialog = DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    calendar.set(Calendar.YEAR, year)
-                    calendar.set(Calendar.MONTH, month)
-                    calendar.set(Calendar.DAY_OF_MONTH, dayOfMonth)
-                    updateDateLabel(tvSelectedDate)
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            )
-            datePickerDialog.show()
-        }
-
-        // 5. Segmented Type Selector Toggle
-        btnTypeExpense.setOnClickListener {
-            selectedType = "EXPENSE"
-            btnTypeExpense.setBackgroundResource(R.drawable.bg_segment_expense_selected)
-            btnTypeExpense.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-
-            btnTypeIncome.setBackgroundResource(R.drawable.bg_segment_unselected)
-            btnTypeIncome.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
-        }
-
-        btnTypeIncome.setOnClickListener {
-            selectedType = "INCOME"
-            btnTypeIncome.setBackgroundResource(R.drawable.bg_segment_income_selected)
-            btnTypeIncome.setTextColor(ContextCompat.getColor(requireContext(), R.color.white))
-
-            btnTypeExpense.setBackgroundResource(R.drawable.bg_segment_unselected)
-            btnTypeExpense.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_secondary))
-        }
-
-        // 6. Save Transaction Click
-        btnSaveTransaction.setOnClickListener {
-            val amountText = etAmount.text.toString().trim()
-
-            if (amountText.isEmpty()) {
-                etAmount.error = "Please enter an amount"
-                etAmount.requestFocus()
-                return@setOnClickListener
-            }
-
-            val amount = amountText.toDoubleOrNull()
-            if (amount == null || amount <= 0) {
-                etAmount.error = "Enter a valid amount"
-                etAmount.requestFocus()
-                return@setOnClickListener
-            }
-
-            val category = spinnerCategory.selectedItem?.toString() ?: "General"
-
-            Toast.makeText(
-                requireContext(),
-                "Saved $selectedType: ৳ $amountText ($category)",
-                Toast.LENGTH_SHORT
-            ).show()
-
-            etAmount.text.clear()
-            etDescription.text.clear()
+    private fun bindThemeToggle(view: View) {
+        val toggle = view.findViewById<TextView>(R.id.btnThemeToggle)
+        val isDark = UserManager.isDarkMode(requireContext())
+        toggle.text = if (isDark) "🌙 Dark" else "☀️ Light"
+        toggle.setOnClickListener {
+            UserManager.setDarkMode(requireContext(), !isDark)
         }
     }
 
-    private fun updateDateLabel(textView: TextView) {
-        val dateFormat = SimpleDateFormat("dd MMM, yyyy", Locale.getDefault())
-        textView.text = dateFormat.format(calendar.time)
+    // ---- Balance card (live from SQLite) --------------------------------------------------
+
+    private fun bindBalance(view: View, all: List<Transaction>) {
+        val now = Calendar.getInstance()
+        val currentMonth = now.get(Calendar.MONTH)
+        val currentYear = now.get(Calendar.YEAR)
+        val months = arrayOf("January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December")
+        view.findViewById<TextView>(R.id.tvBalanceLabel).text = "${months[currentMonth]} balance"
+
+        val monthTx = all.filter { tx ->
+            val cal = Calendar.getInstance().apply { timeInMillis = tx.timeMillis }
+            cal.get(Calendar.MONTH) == currentMonth && cal.get(Calendar.YEAR) == currentYear
+        }
+
+        val income = monthTx.filter { it.isIncome }.sumOf { it.amount }
+        val expense = monthTx.filter { !it.isIncome }.sumOf { it.amount }
+        val balance = income - expense
+
+        val balanceText = if (balance < 0) "− ${Format.taka(abs(balance))}" else Format.taka(balance)
+        view.findViewById<TextView>(R.id.tvTotalBalance).text = limeCurrency(balanceText)
+        view.findViewById<TextView>(R.id.tvTotalIncome).text = Format.taka(income)
+        view.findViewById<TextView>(R.id.tvTotalExpense).text = Format.taka(expense)
+    }
+
+    /** Colors the ৳ sign lime, like the design. */
+    private fun limeCurrency(text: String): CharSequence {
+        val idx = text.indexOf('৳')
+        if (idx < 0) return text
+        val spannable = SpannableString(text)
+        spannable.setSpan(
+            ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lime)),
+            idx, idx + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        return spannable
+    }
+
+    // ---- Weekly spending bars (Mon–Sun of current week) -----------------------------------
+
+    private fun buildWeekChart(view: View, all: List<Transaction>) {
+        val startOfWeek = Calendar.getInstance().apply {
+            firstDayOfWeek = Calendar.MONDAY
+            set(Calendar.DAY_OF_WEEK, Calendar.MONDAY)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val weekStartMs = startOfWeek.timeInMillis
+        val dayMs = 24L * 60 * 60 * 1000
+        val weekEndMs = weekStartMs + 7 * dayMs
+
+        val values = LongArray(7)
+        all.filter { !it.isIncome && it.timeMillis in weekStartMs until weekEndMs }.forEach { tx ->
+            val dayIndex = ((tx.timeMillis - weekStartMs) / dayMs).toInt().coerceIn(0, 6)
+            values[dayIndex] += tx.amount
+        }
+
+        val labels = arrayOf("M", "T", "W", "T", "F", "S", "S")
+        val totalWeek = values.sum()
+        val highest = if (totalWeek > 0) values.indices.maxByOrNull { values[it] } ?: -1 else -1
+        val maxValue = (values.maxOrNull() ?: 0L).coerceAtLeast(1L).toFloat()
+
+        view.findViewById<TextView>(R.id.tvWeekTotal).text = Format.taka(totalWeek)
+
+        val bars = view.findViewById<LinearLayout>(R.id.weekBars)
+        val days = view.findViewById<LinearLayout>(R.id.weekDays)
+        val density = resources.displayMetrics.density
+        val maxHeight = 96 * density
+        val minBarHeight = (8 * density).toInt()
+        val barGap = (6 * density).toInt()
+        bars.removeAllViews()
+        days.removeAllViews()
+
+        values.forEachIndexed { index, value ->
+            val isHighest = index == highest
+
+            val column = LinearLayout(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                gravity = Gravity.BOTTOM
+            }
+            val barHeight = if (value == 0L) minBarHeight
+            else (maxHeight * value / maxValue).toInt().coerceAtLeast(minBarHeight)
+
+            val bar = View(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, barHeight).apply {
+                    marginStart = barGap
+                    marginEnd = barGap
+                }
+                setBackgroundResource(if (isHighest) R.drawable.bg_bar_active else R.drawable.bg_bar_inactive)
+                contentDescription = "${labels[index]}: ${Format.taka(value)}"
+            }
+            column.addView(bar)
+            bars.addView(column)
+
+            days.addView(TextView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                gravity = Gravity.CENTER
+                text = labels[index]
+                textSize = 11f
+                setTextColor(
+                    ContextCompat.getColor(
+                        requireContext(),
+                        if (isHighest) R.color.text_primary else R.color.text_secondary
+                    )
+                )
+                if (isHighest) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            })
+        }
+    }
+
+    // ---- Quick actions --------------------------------------------------------------------
+
+    private fun bindQuickActions(view: View) {
+        view.findViewById<View>(R.id.btnQuickAdd).setOnClickListener {
+            startActivity(Intent(requireContext(), AddExpenseActivity::class.java))
+        }
+        view.findViewById<View>(R.id.btnQuickHistory).setOnClickListener { openHistory() }
+        view.findViewById<View>(R.id.tvSeeAllRecent).setOnClickListener { openHistory() }
+
+        view.findViewById<View>(R.id.btnQuickBudget).setOnClickListener {
+            val budget = UserManager.getMonthlyBudget(requireContext())
+            val spent = currentMonthExpenses()
+            val pct = if (budget > 0) ((spent * 100) / budget).toInt() else 0
+            Toast.makeText(
+                requireContext(),
+                "Spent ${Format.taka(spent)} of ${Format.taka(budget)} ($pct%)",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+        view.findViewById<View>(R.id.btnQuickAi).setOnClickListener {
+            val allExpenses = TransactionRepository.getAll(requireContext()).filter { !it.isIncome }
+            val top = allExpenses.groupBy { it.category }.maxByOrNull { it.value.sumOf { t -> t.amount } }
+            val msg = if (top == null) {
+                "Add expenses to unlock spending insights!"
+            } else {
+                val topAmt = top.value.sumOf { it.amount }
+                "Top category: ${top.key.label} (${Format.taka(topAmt)})."
+            }
+            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun currentMonthExpenses(): Long {
+        val now = Calendar.getInstance()
+        val m = now.get(Calendar.MONTH)
+        val y = now.get(Calendar.YEAR)
+        return TransactionRepository.getAll(requireContext())
+            .filter {
+                val c = Calendar.getInstance().apply { timeInMillis = it.timeMillis }
+                !it.isIncome && c.get(Calendar.MONTH) == m && c.get(Calendar.YEAR) == y
+            }
+            .sumOf { it.amount }
+    }
+
+    private fun openHistory() {
+        (activity as? MainActivity)?.openTab(1)
+    }
+
+    // ---- Recent transactions --------------------------------------------------------------
+
+    private fun bindRecent(view: View, all: List<Transaction>) {
+        val list = view.findViewById<RecyclerView>(R.id.rvRecent)
+        val empty = view.findViewById<TextView>(R.id.tvEmptyRecent)
+        if (all.isEmpty()) {
+            list.visibility = View.GONE
+            empty.visibility = View.VISIBLE
+        } else {
+            list.visibility = View.VISIBLE
+            empty.visibility = View.GONE
+            recentAdapter.submitList(all.take(3).map { TransactionListItem.Row(it) })
+        }
     }
 }

@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Obsidian rounded square -->
+    <path
+        android:fillColor="#121316"
+        android:pathData="M14,0h20a14,14 0 0 1 14,14v20a14,14 0 0 1 -14,14h-20a14,14 0 0 1 -14,-14v-20a14,14 0 0 1 14,-14z" />
+    <!-- Vertical bar (13, 13, 5 x 22, r=2.5) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M15.5,13a2.5,2.5 0 0,1 2.5,2.5v17a2.5,2.5 0 0,1 -2.5,2.5a2.5,2.5 0 0,1 -2.5,-2.5v-17a2.5,2.5 0 0,1 2.5,-2.5z" />
+    <!-- Top bar (13, 13, 22 x 5, r=2.5) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M15.5,13h17a2.5,2.5 0 0,1 0,5h-17a2.5,2.5 0 0,1 0,-5z" />
+    <!-- Middle lime bar (13, 21.5, 16 x 5, r=2.5) -->
+    <path
+        android:fillColor="#A3E635"
+        android:pathData="M15.5,21.5h11a2.5,2.5 0 0,1 0,5h-11a2.5,2.5 0 0,1 0,-5z" />
+    <!-- Bottom bar (13, 30, 22 x 5, r=2.5) -->
+    <path
+        android:fillColor="#F8FAFC"
+        android:pathData="M15.5,30h17a2.5,2.5 0 0,1 0,5h-17a2.5,2.5 0 0,1 0,-5z" />
+    <!-- Lime coin (cx=34, cy=24, r=3) -->
+    <path
+        android:fillColor="#A3E635"
+        android:pathData="M34,24m-3,0a3,3 0,1 0,6 0a3,3 0,1 0,-6 0" />
+</vector>
