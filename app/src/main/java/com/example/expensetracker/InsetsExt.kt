@@ -1,6 +1,9 @@
 package com.example.expensetracker
 
+import android.graphics.Rect
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ScrollView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import kotlin.math.max
@@ -8,17 +11,16 @@ import kotlin.math.max
 /**
  * Edge-to-edge helper.
  *
- * Android 15+ draws the app behind the status bar and the gesture bar. This function adds the
- * size of those bars as extra padding, so content is not hidden behind them while the
- * background still reaches the screen edges.
- *
- * The padding already written in the XML is kept; the insets are added on top of it.
+ * Android 15+ draws the app behind the status bar, gesture bar, and keyboard.
+ * This adds those inset sizes as padding and automatically scrolls the focused
+ * input field above the keyboard when it opens.
  */
 fun View.applySystemBarInsets(top: Boolean = true, bottom: Boolean = true) {
     val startLeft = paddingLeft
     val startTop = paddingTop
     val startRight = paddingRight
     val startBottom = paddingBottom
+    val extraClearance = (24 * resources.displayMetrics.density).toInt()
 
     ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
         val bars = insets.getInsets(
@@ -29,9 +31,22 @@ fun View.applySystemBarInsets(top: Boolean = true, bottom: Boolean = true) {
             startLeft + bars.left,
             startTop + if (top) bars.top else 0,
             startRight + bars.right,
-            // When the keyboard is open it replaces the gesture bar area.
             startBottom + if (bottom) max(bars.bottom, keyboard.bottom) else 0
         )
+
+        // When keyboard opens, smoothly bring the focused EditText above it.
+        if (keyboard.bottom > bars.bottom) {
+            view.post {
+                val focused = view.findFocus() ?: return@post
+                val scroll = (view as? ScrollView) ?: findFirstScrollView(view)
+                val rect = Rect(0, 0, focused.width, focused.height + extraClearance)
+                if (scroll != null) {
+                    scroll.requestChildRectangleOnScreen(focused, rect, false)
+                } else {
+                    focused.requestRectangleOnScreen(rect, false)
+                }
+            }
+        }
         insets
     }
     if (isAttachedToWindow) {
@@ -46,4 +61,14 @@ fun View.applySystemBarInsets(top: Boolean = true, bottom: Boolean = true) {
             override fun onViewDetachedFromWindow(v: View) = Unit
         })
     }
+}
+
+private fun findFirstScrollView(root: View): ScrollView? {
+    if (root is ScrollView) return root
+    if (root is ViewGroup) {
+        for (i in 0 until root.childCount) {
+            findFirstScrollView(root.getChildAt(i))?.let { return it }
+        }
+    }
+    return null
 }

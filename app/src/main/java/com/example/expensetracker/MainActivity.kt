@@ -27,8 +27,14 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         bottomNav = findViewById(R.id.bottomNav)
-        // Keep the bar above the gesture area.
-        findViewById<android.view.View>(R.id.navHost).applySystemBarInsets(top = false)
+        // Keep the bar above the gesture area, and hide it while the keyboard is open.
+        val navHost = findViewById<android.view.View>(R.id.navHost)
+        navHost.applySystemBarInsets(top = false)
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.mainRootLayout)) { _, insets ->
+            val imeOpen = insets.isVisible(androidx.core.view.WindowInsetsCompat.Type.ime())
+            navHost.visibility = if (imeOpen) android.view.View.GONE else android.view.View.VISIBLE
+            insets
+        }
 
         // After a theme change (or rotation) Android recreates this screen.
         // Fragments come back by themselves, so we only restore which tab was selected.
