@@ -104,6 +104,21 @@
                 app:backgroundTint="@null"
                 app:cornerRadius="16dp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnWelcomeGoogle"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="10dp"
+                android:text="Continue with Google"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="16dp"
+                app:strokeColor="@color/border_subtle"
+                app:strokeWidth="1.5dp" />
+
             <Space
                 android:layout_width="match_parent"
                 android:layout_height="0dp"

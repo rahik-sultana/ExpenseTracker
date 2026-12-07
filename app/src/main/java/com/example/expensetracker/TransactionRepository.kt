@@ -3,7 +3,8 @@ package com.example.expensetracker
 import android.content.Context
 
 /**
- * Single entry point for reading and writing transactions in the local SQLite database.
+ * Single entry point for reading and writing transactions in the local SQLite database,
+ * automatically syncing changes to Cloud Firestore when signed in.
  */
 object TransactionRepository {
 
@@ -24,12 +25,25 @@ object TransactionRepository {
         category: Category,
         amount: Long,
         isIncome: Boolean,
-        timeMillis: Long
+        timeMillis: Long,
+        syncToCloud: Boolean = true
     ): Long {
-        return database(context).insert(title, category, amount, isIncome, timeMillis)
+        val id = database(context).insert(title, category, amount, isIncome, timeMillis)
+        if (syncToCloud && id > 0) {
+            CloudSyncManager.uploadTransaction(
+                Transaction(id, title, category, amount, isIncome, timeMillis)
+            )
+        }
+        return id
     }
 
-    fun delete(context: Context, id: Long): Boolean = database(context).deleteById(id)
+    fun delete(context: Context, id: Long): Boolean {
+        val deleted = database(context).deleteById(id)
+        if (deleted) {
+            CloudSyncManager.deleteTransaction(id)
+        }
+        return deleted
+    }
 
     fun clearAll(context: Context) {
         database(context).deleteAll()
